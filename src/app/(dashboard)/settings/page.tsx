@@ -7,10 +7,17 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useToast } from "@/hooks/use-toast";
 import { Palette, Save } from "lucide-react";
 import { useTheme } from "@/components/theme-provider";
+import { useEffect, useState } from "react";
 
 export default function SettingsPage() {
     const { toast } = useToast();
     const { theme, setTheme } = useTheme();
+    const [mounted, setMounted] = useState(false);
+
+    useEffect(() => {
+        setMounted(true);
+    }, []);
+
 
     const handleSaveChanges = () => {
         toast({
@@ -18,6 +25,10 @@ export default function SettingsPage() {
             description: "Your preferences have been updated.",
         });
     };
+
+    if (!mounted) {
+        return null;
+    }
 
     return (
         <div className="p-4 sm:p-8">

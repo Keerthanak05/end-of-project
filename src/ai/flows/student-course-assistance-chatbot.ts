@@ -21,7 +21,8 @@ const StudentCourseAssistanceChatbotInputSchema = z.object({
 export type StudentCourseAssistanceChatbotInput = z.infer<typeof StudentCourseAssistanceChatbotInputSchema>;
 
 const StudentCourseAssistanceChatbotOutputSchema = z.object({
-  answer: z.string().describe('The AI-generated answer to the student\u0027s question.'),
+  answer: z.string().describe('A detailed, helpful, and friendly answer to the student\u0027s question.'),
+  youtubeLink: z.string().url().optional().describe('A relevant YouTube URL to a video that helps explain the topic further.'),
 });
 export type StudentCourseAssistanceChatbotOutput = z.infer<typeof StudentCourseAssistanceChatbotOutputSchema>;
 
@@ -33,15 +34,16 @@ const prompt = ai.definePrompt({
   name: 'studentCourseAssistanceChatbotPrompt',
   input: {schema: StudentCourseAssistanceChatbotInputSchema},
   output: {schema: StudentCourseAssistanceChatbotOutputSchema},
-  prompt: `You are a helpful AI assistant for students taking online courses.
+  prompt: `You are a helpful and friendly AI assistant for students taking online courses.
 
-You will answer student questions about the course material.
+You will answer student questions about the course material in a detailed and easy-to-understand way.
+After providing the answer, you MUST find and include a relevant YouTube link that provides more information or a visual explanation of the topic.
 
 Course Name: {{{courseName}}}
 Student Question: {{{question}}}
 Student ID: {{{studentId}}}
 
-Answer:`,
+Provide your response in the requested JSON format.`,
 });
 
 const studentCourseAssistanceChatbotFlow = ai.defineFlow(

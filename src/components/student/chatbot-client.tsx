@@ -6,13 +6,15 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { Send, Loader2, Bot, User } from 'lucide-react';
+import { Send, Loader2, Bot, User, Youtube } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
+import Link from 'next/link';
 
 interface Message {
   sender: 'user' | 'bot';
   text: string;
+  youtubeLink?: string;
 }
 
 export function ChatbotClient() {
@@ -35,7 +37,7 @@ export function ChatbotClient() {
         courseName: 'General Inquiry', // This could be dynamic in a real app
         studentId: 'student123',
       });
-      const botMessage: Message = { sender: 'bot', text: response.answer };
+      const botMessage: Message = { sender: 'bot', text: response.answer, youtubeLink: response.youtubeLink };
       setMessages((prev) => [...prev, botMessage]);
     } catch (error) {
       console.error(error);
@@ -78,7 +80,15 @@ export function ChatbotClient() {
                     : 'bg-secondary'
                 )}
               >
-                {message.text}
+                <p className="whitespace-pre-wrap">{message.text}</p>
+                 {message.youtubeLink && (
+                  <Button asChild variant="link" className="px-0 h-auto mt-2 text-red-600 dark:text-red-400">
+                    <Link href={message.youtubeLink} target="_blank" rel="noopener noreferrer">
+                      <Youtube className="mr-2" />
+                      Watch on YouTube
+                    </Link>
+                  </Button>
+                )}
               </div>
               {message.sender === 'user' && (
                 <Avatar className="h-8 w-8">

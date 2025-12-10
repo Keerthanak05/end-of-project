@@ -22,6 +22,14 @@ export type Grade = {
     date: string;
 }
 
+export type Evaluation = {
+  id: string;
+  studentName: string;
+  courseName: string;
+  date: string;
+  grade: string;
+}
+
 export const users: User[] = [
   { id: '1', name: 'Admin User', email: 'admin@autograd.com', role: 'Admin' },
   { id: '2', name: 'Dr. Alan Grant', email: 'teacher@autograd.com', role: 'Teacher' },
@@ -72,4 +80,12 @@ export const grades: Grade[] = [
     { id: 'g2', course: 'Advanced Algorithmic Design', assignment: 'Homework 3', grade: 'B+', date: '2024-05-12' },
     { id: 'g3', course: 'History of Ancient Civilizations', assignment: 'Final Paper', grade: 'A', date: '2024-05-10' },
     { id: 'g4', course: 'Introduction to Quantum Physics', assignment: 'Lab Report 2', grade: 'A', date: '2024-05-02' },
+]
+
+export const evaluationHistory: Evaluation[] = [
+  { id: 'e1', studentName: 'Lex Murphy', courseName: 'Introduction to Quantum Physics', date: '2024-05-20', grade: 'A-' },
+  { id: 'e2', studentName: 'Tim Murphy', courseName: 'Advanced Algorithmic Design', date: '2024-05-18', grade: 'B' },
+  { id: 'e3', studentName: 'Ellie Sattler', courseName: 'History of Ancient Civilizations', date: '2024-05-15', grade: 'A' },
+  { id: 'e4', studentName: 'Lex Murphy', courseName: 'Creative Writing Workshop', date: '2024-05-12', grade: 'C+' },
+  { id: 'e5', studentName: 'Tim Murphy', courseName: 'Introduction to Quantum Physics', date: '2024-05-10', grade: 'B+' },
 ]

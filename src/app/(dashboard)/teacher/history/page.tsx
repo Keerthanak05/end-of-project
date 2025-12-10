@@ -75,7 +75,7 @@ export default function TeacherHistoryPage() {
                     <Badge variant={e.grade.startsWith('A') ? 'default' : e.grade.startsWith('F') ? 'destructive' : 'secondary'}>{e.grade}</Badge>
                   </TableCell>
                   <TableCell className="text-right">
-                    <Dialog>
+                    <Dialog onOpenChange={(isOpen) => !isOpen && setSelectedEvaluation(null)}>
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
                           <Button variant="ghost" className="h-8 w-8 p-0">
@@ -90,7 +90,7 @@ export default function TeacherHistoryPage() {
                             </DropdownMenuItem>
                           </DialogTrigger>
                           <DropdownMenuItem asChild>
-                            <Link href={`/teacher/history/report/${e.id}`} target="_blank">
+                            <Link href={`/teacher/history/report/${e.id}`} target="_blank" rel="noopener noreferrer">
                               Download Report
                             </Link>
                           </DropdownMenuItem>

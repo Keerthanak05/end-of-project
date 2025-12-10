@@ -14,10 +14,10 @@ export default function ProfilePage() {
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
 
-  const [name, setName] = useState("Current User");
-  const [email, setEmail] = useState("user@example.com");
-  const [bio, setBio] = useState("");
-  const [avatar, setAvatar] = useState("https://i.pravatar.cc/150?u=a042581f4e29026704d");
+  const [name, setName] = useState("Vinutha Naik");
+  const [email, setEmail] = useState("vinutha@gmail.com");
+  const [bio, setBio] = useState("A passionate learner and aspiring software developer, currently focused on expanding my knowledge in computer science and exploring new technologies.");
+  const [avatar, setAvatar] = useState("https://i.pravatar.cc/150?img=4");
   const [newAvatarFile, setNewAvatarFile] = useState<File | null>(null);
 
   const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {

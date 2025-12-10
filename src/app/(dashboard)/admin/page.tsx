@@ -62,10 +62,10 @@ export default function AdminDashboardPage() {
         <Card>
             <CardHeader>
                 <CardTitle>User Management</CardTitle>
-                <CardContent className="p-0 pt-4">
-                    {isClient && <UserManagement />}
-                </CardContent>
             </CardHeader>
+            <CardContent>
+                {isClient && <UserManagement />}
+            </CardContent>
         </Card>
     </div>
   );

@@ -1,7 +1,8 @@
 'use client';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
-import { GraduationCap, PanelLeft } from 'lucide-react';
+import { GraduationCap } from 'lucide-react';
+import { useEffect, useState } from 'react';
 
 import {
   SidebarProvider,
@@ -12,7 +13,6 @@ import {
   SidebarTrigger,
   SidebarInset,
 } from '@/components/ui/sidebar';
-import { Button } from '@/components/ui/button';
 import { DashboardNav } from '@/components/dashboard-nav';
 import { UserMenu } from '@/components/user-menu';
 
@@ -23,6 +23,11 @@ export default function DashboardLayout({
 }) {
   const pathname = usePathname();
   const role = pathname.split('/')[1] || '';
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
   const getRoleDisplayName = (role: string) => {
     if (!role) return '';
@@ -52,7 +57,7 @@ export default function DashboardLayout({
             <h1 className="text-xl font-semibold capitalize">{getRoleDisplayName(role)} Dashboard</h1>
           </div>
           <div className="ml-auto flex items-center gap-2">
-            <UserMenu />
+            {isClient && <UserMenu />}
           </div>
         </header>
         <main className="flex-1 p-4 sm:px-6 sm:py-0">{children}</main>

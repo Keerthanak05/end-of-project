@@ -105,32 +105,25 @@ export function UploadForm() {
   });
 
   useEffect(() => {
-    let stream: MediaStream | null = null;
-    let isMounted = true;
+    if (!isCameraDialogOpen) return;
 
+    let stream: MediaStream | null = null;
     const enableCamera = async () => {
-        if (isCameraDialogOpen) {
-            try {
-                stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
-                if (isMounted) {
-                    setHasCameraPermission(true);
-                    if (videoRef.current) {
-                        videoRef.current.srcObject = stream;
-                    }
-                }
-            } catch (error) {
-                console.error('Error accessing camera:', error);
-                 if (isMounted) {
-                    setHasCameraPermission(false);
-                }
+        try {
+            stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+            setHasCameraPermission(true);
+            if (videoRef.current) {
+                videoRef.current.srcObject = stream;
             }
+        } catch (error) {
+            console.error('Error accessing camera:', error);
+            setHasCameraPermission(false);
         }
     };
 
     enableCamera();
 
     return () => {
-        isMounted = false;
         if (stream) {
             stream.getTracks().forEach(track => track.stop());
         }
@@ -349,5 +342,3 @@ export function UploadForm() {
     </div>
   );
 }
-
-    

@@ -38,16 +38,16 @@ const prompt = ai.definePrompt({
   name: 'studentCourseAssistanceChatbotPrompt',
   input: {schema: StudentCourseAssistanceChatbotInputSchema},
   output: {schema: StudentCourseAssistanceChatbotOutputSchema},
-  prompt: `You are a helpful and friendly AI assistant for students taking online courses.
+  prompt: `You are a helpful and friendly AI assistant for students taking online courses. Your tone should be encouraging and supportive.
 
 You will answer student questions about the course material in a detailed and easy-to-understand way.
-After providing the answer, you MUST find and include a list of 2-3 relevant resources (like YouTube videos or online articles) that provide more information or a visual explanation of the topic.
+After providing a thorough answer, you should suggest a list of 2-3 high-quality, relevant resources (like well-known educational YouTube channels, reputable online articles, or key book chapters) that provide more information. Try to ensure the links you provide are likely to be stable and from reputable sources.
 
 Course Name: {{{courseName}}}
 Student Question: {{{question}}}
 Student ID: {{{studentId}}}
 
-Provide your response in the requested JSON format.`,
+Provide your response in the requested JSON format. Your main answer should be friendly and comprehensive.`,
 });
 
 const studentCourseAssistanceChatbotFlow = ai.defineFlow(

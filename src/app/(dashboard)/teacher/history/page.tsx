@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import Link from 'next/link';
 import {
   Card,
   CardContent,
@@ -40,11 +41,6 @@ export default function TeacherHistoryPage() {
   const handleViewDetails = (evaluation: Evaluation) => {
     setSelectedEvaluation(evaluation);
   };
-
-  const handleDownload = (evaluation: Evaluation) => {
-    const reportData = encodeURIComponent(JSON.stringify(evaluation));
-    window.open(`/report?data=${reportData}`, '_blank');
-  }
 
   return (
     <div className="space-y-4">
@@ -93,9 +89,11 @@ export default function TeacherHistoryPage() {
                               View Details
                             </DropdownMenuItem>
                           </DialogTrigger>
-                          <DropdownMenuItem onClick={() => handleDownload(e)}>
-                            <Download className="mr-2 h-4 w-4" />
-                            Download Report
+                          <DropdownMenuItem asChild>
+                            <Link href={`/report?data=${encodeURIComponent(JSON.stringify(e))}`} target="_blank">
+                                <Download className="mr-2 h-4 w-4" />
+                                Download Report
+                            </Link>
                           </DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>

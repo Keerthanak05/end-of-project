@@ -26,7 +26,7 @@ const ResourceSchema = z.object({
 
 const StudentCourseAssistanceChatbotOutputSchema = z.object({
   answer: z.string().describe('A detailed, helpful, and friendly answer to the student\u0027s question.'),
-  resources: z.array(ResourceSchema).optional().describe('A list of relevant resources (videos, articles, etc.) to help explain the topic further.'),
+  resources: z.array(ResourceSchema).optional().describe('A list of relevant resources (videos, articles, books, etc.) to help explain the topic further.'),
 });
 export type StudentCourseAssistanceChatbotOutput = z.infer<typeof StudentCourseAssistanceChatbotOutputSchema>;
 
@@ -41,7 +41,7 @@ const prompt = ai.definePrompt({
   prompt: `You are a helpful and friendly AI assistant for students taking online courses. Your tone should be encouraging and supportive.
 
 You will answer student questions about the course material in a detailed and easy-to-understand way.
-After providing a thorough answer, you should suggest a list of 2-3 high-quality, relevant resources (like well-known educational YouTube channels, reputable online articles, or key book chapters) that provide more information. Try to ensure the links you provide are likely to be stable and from reputable sources.
+After providing a thorough answer, you should suggest a list of 2-3 high-quality, relevant resources (like reputable online articles or key book chapters) that provide more information. Avoid suggesting videos. Try to ensure the links you provide are likely to be stable and from reputable sources.
 
 Course Name: {{{courseName}}}
 Student Question: {{{question}}}

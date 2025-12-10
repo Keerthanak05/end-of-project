@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { Send, Loader2, Bot, User, Youtube, Book, FileText } from 'lucide-react';
+import { Send, Loader2, Bot, User, Book, FileText, Video } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
@@ -21,7 +21,7 @@ interface Message {
 }
 
 const resourceIcons: Record<Resource['type'], React.ReactNode> = {
-  video: <Youtube className="h-4 w-4 text-red-500" />,
+  video: <Video className="h-4 w-4 text-purple-500" />,
   article: <FileText className="h-4 w-4" />,
   book: <Book className="h-4 w-4" />,
 };

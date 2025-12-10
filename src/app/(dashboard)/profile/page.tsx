@@ -8,17 +8,47 @@ import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2, Upload } from "lucide-react";
 import { useState } from "react";
-
+import { Textarea } from "@/components/ui/textarea";
 
 export default function ProfilePage() {
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
 
+  const [name, setName] = useState("Current User");
+  const [email, setEmail] = useState("user@example.com");
+  const [bio, setBio] = useState("");
+  const [avatar, setAvatar] = useState("https://i.pravatar.cc/150?u=a042581f4e29026704d");
+  const [newAvatarFile, setNewAvatarFile] = useState<File | null>(null);
+
+  const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files[0]) {
+      const file = e.target.files[0];
+      setNewAvatarFile(file);
+      setAvatar(URL.createObjectURL(file));
+    }
+  };
+
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setIsLoading(true);
-    // Simulate API call
+    
+    const formData = new FormData(e.currentTarget);
+    const updatedName = formData.get('name') as string;
+    const updatedEmail = formData.get('email') as string;
+    const updatedBio = formData.get('bio') as string;
+
+    // Simulate API call to save data
     setTimeout(() => {
+      setName(updatedName);
+      setEmail(updatedEmail);
+      setBio(updatedBio);
+      
+      // If a new avatar was selected, we would normally upload it here
+      // and get a new URL. For now, we'll just keep the preview.
+      if (newAvatarFile) {
+        // In a real app: uploadFile(newAvatarFile).then(url => setAvatar(url));
+      }
+
       toast({
         title: "Profile Updated",
         description: "Your profile information has been successfully saved.",
@@ -38,17 +68,13 @@ export default function ProfilePage() {
                 <form onSubmit={handleSubmit} className="space-y-6">
                     <div className="flex items-center space-x-6">
                          <Avatar className="h-24 w-24">
-                            <AvatarImage src="https://i.pravatar.cc/150?u=a042581f4e29026704d" alt="@user" />
-                            <AvatarFallback>U</AvatarFallback>
+                            <AvatarImage src={avatar} alt="@user" />
+                            <AvatarFallback>{name.charAt(0)}</AvatarFallback>
                         </Avatar>
                         <div className="space-y-2">
                             <Label htmlFor="picture">Profile Picture</Label>
                             <div className="flex items-center gap-2">
-                                <Input id="picture" type="file" className="max-w-xs" />
-                                <Button type="button" variant="outline" size="icon">
-                                    <Upload className="h-4 w-4" />
-                                    <span className="sr-only">Upload</span>
-                                </Button>
+                                <Input id="picture" type="file" className="max-w-xs" onChange={handleAvatarChange} accept="image/*" />
                             </div>
                             <p className="text-xs text-muted-foreground">PNG, JPG, GIF up to 10MB.</p>
                         </div>
@@ -56,19 +82,21 @@ export default function ProfilePage() {
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                          <div className="space-y-2">
                             <Label htmlFor="name">Full Name</Label>
-                            <Input id="name" defaultValue="Current User" />
+                            <Input id="name" name="name" defaultValue={name} />
                         </div>
                         <div className="space-y-2">
                             <Label htmlFor="email">Email Address</Label>
-                            <Input id="email" type="email" defaultValue="user@example.com" />
+                            <Input id="email" name="email" type="email" defaultValue={email} />
                         </div>
                     </div>
                      <div className="space-y-2">
                         <Label htmlFor="bio">Bio</Label>
-                        <textarea
+                        <Textarea
                             id="bio"
+                            name="bio"
                             className="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
                             placeholder="Tell us a little bit about yourself"
+                            defaultValue={bio}
                         />
                     </div>
                     <div className="flex justify-end">

@@ -103,23 +103,28 @@ export function UploadForm() {
 
   useEffect(() => {
     let stream: MediaStream | null = null;
+    let isMounted = true;
 
     const enableCamera = async () => {
         if (isCameraDialogOpen) {
             try {
-                stream = await navigator.mediaDevices.getUserMedia({ video: true });
-                setHasCameraPermission(true);
-                if (videoRef.current) {
-                    videoRef.current.srcObject = stream;
+                stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+                if (isMounted) {
+                    setHasCameraPermission(true);
+                    if (videoRef.current) {
+                        videoRef.current.srcObject = stream;
+                    }
                 }
             } catch (error) {
                 console.error('Error accessing camera:', error);
-                setHasCameraPermission(false);
-                toast({
-                    variant: 'destructive',
-                    title: 'Camera Access Denied',
-                    description: 'Please enable camera permissions in your browser settings.',
-                });
+                 if (isMounted) {
+                    setHasCameraPermission(false);
+                    toast({
+                        variant: 'destructive',
+                        title: 'Camera Access Denied',
+                        description: 'Please enable camera permissions in your browser settings.',
+                    });
+                }
             }
         }
     };
@@ -127,6 +132,7 @@ export function UploadForm() {
     enableCamera();
 
     return () => {
+        isMounted = false;
         if (stream) {
             stream.getTracks().forEach(track => track.stop());
         }
@@ -163,12 +169,23 @@ export function UploadForm() {
 
     try {
         let answerSheetFile = data.answerSheet;
-        if(answerSheetFile.type.startsWith('image/')) {
+        if (answerSheetFile.type.startsWith('image/')) {
             answerSheetFile = await compressImage(answerSheetFile);
             toast({
                 title: 'Image Compressed',
                 description: `Reduced file size to ${(answerSheetFile.size / 1024 / 1024).toFixed(2)} MB.`,
             });
+        }
+        
+        // Handle PDF separately as it can't be compressed this way
+        if (answerSheetFile.type === 'application/pdf' && answerSheetFile.size > 10 * 1024 * 1024) {
+            toast({
+                title: 'File Too Large',
+                description: 'PDF files larger than 10MB cannot be processed. Please upload a smaller file.',
+                variant: 'destructive',
+            });
+            setIsLoading(false);
+            return;
         }
         
         const answerSheetDataUri = await fileToDataUri(answerSheetFile);
@@ -189,7 +206,7 @@ export function UploadForm() {
       console.error(error);
       toast({
         title: 'Evaluation Failed',
-        description: 'Something went wrong. Please check the console and try again.',
+        description: 'Something went wrong. The file might be too large or the format is not supported. Please check the console and try again.',
         variant: 'destructive',
       });
     } finally {
@@ -275,7 +292,7 @@ export function UploadForm() {
                                     </div>
                                     <DialogFooter>
                                         <DialogClose asChild>
-                                            <Button type="button" onClick={captureImage} disabled={hasCameraPermission === false}>
+                                            <Button type="button" onClick={captureImage} disabled={!hasCameraPermission}>
                                                 <ScanLine className="mr-2 h-4 w-4" />
                                                 Capture and Use Image
                                             </Button>
@@ -339,7 +356,7 @@ export function UploadForm() {
         <Card>
             <CardHeader>
                 <CardTitle>Evaluation in Progress</CardTitle>
-            </CardHeader>
+            </Header>
             <CardContent className="flex items-center justify-center p-10">
                 <Loader2 className="h-8 w-8 animate-spin text-primary" />
                 <p className="ml-4 text-muted-foreground">The AI is analyzing the answer sheet...</p>

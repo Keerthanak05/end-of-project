@@ -9,11 +9,12 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2, Camera, ScanLine } from 'lucide-react';
-import { evaluateAnswerSheet, EvaluateAnswerSheetOutput, QuestionEvaluation } from '@/ai/flows/evaluate-answer-sheets';
+import { evaluateAnswerSheet } from '@/ai/flows/evaluate-answer-sheets';
 import { EvaluationResult } from './evaluation-result';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogClose } from '@/components/ui/dialog';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import type { EvaluateAnswerSheetOutput } from '@/ai/schemas';
 
 const uploadSchema = z.object({
   studentName: z.string().min(1, { message: 'Student name is required.' }),

@@ -56,7 +56,7 @@ async function compressImage(file: File): Promise<File> {
                 } else {
                     if (height > MAX_HEIGHT) {
                         width *= MAX_HEIGHT / height;
-                        width = MAX_HEIGHT;
+                        height = MAX_HEIGHT;
                     }
                 }
                 canvas.width = width;
@@ -178,10 +178,10 @@ export function UploadForm() {
         }
         
         // Handle PDF separately as it can't be compressed this way
-        if (answerSheetFile.type === 'application/pdf' && answerSheetFile.size > 10 * 1024 * 1024) {
+        if (answerSheetFile.type === 'application/pdf' && answerSheetFile.size > 20 * 1024 * 1024) {
             toast({
                 title: 'File Too Large',
-                description: 'PDF files larger than 10MB cannot be processed. Please upload a smaller file.',
+                description: 'PDF files larger than 20MB cannot be processed. Please upload a smaller file.',
                 variant: 'destructive',
             });
             setIsLoading(false);

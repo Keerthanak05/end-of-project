@@ -39,6 +39,8 @@ export const users: User[] = [
   { id: '5', name: 'Vishnu', email: 'tmurphy@autograd.com', role: 'Student' },
   { id: '6', name: 'Simrah', email: 'esattler@autograd.com', role: 'Student' },
   { id: '7', name: 'Vinutha Naik', email: 'vinutha@gmail.com', role: 'Student' },
+  { id: '8', name: 'abinas v', email: 'abinas@autograd.com', role: 'Teacher' },
+  { id: '9', name: 'safmina', email: 'safmina@autograd.com', role: 'Teacher' },
 ];
 
 export const courses: Course[] = [

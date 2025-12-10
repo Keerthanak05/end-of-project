@@ -19,16 +19,41 @@ const StudentCourseAssistanceChatbotInputSchema = z.object({
 export type StudentCourseAssistanceChatbotInput = z.infer<typeof StudentCourseAssistanceChatbotInputSchema>;
 
 const ResourceSchema = z.object({
-  type: z.enum(['video', 'article', 'book']).describe('The type of the resource.'),
+  type: z.enum(['article', 'book']).describe('The type of the resource.'),
   title: z.string().describe('The title of the resource.'),
   url: z.string().url().describe('The URL of the resource.'),
 });
 
 const StudentCourseAssistanceChatbotOutputSchema = z.object({
   answer: z.string().describe('A detailed, helpful, and friendly answer to the student\u0027s question.'),
-  resources: z.array(ResourceSchema).optional().describe('A list of relevant resources (videos, articles, books, etc.) to help explain the topic further.'),
+  resources: z.array(ResourceSchema).optional().describe('A list of relevant resources (articles, books, etc.) to help explain the topic further.'),
 });
 export type StudentCourseAssistanceChatbotOutput = z.infer<typeof StudentCourseAssistanceChatbotOutputSchema>;
+
+
+const findResources = ai.defineTool(
+    {
+        name: 'findResources',
+        description: 'Finds additional resources like articles and books for a given topic.',
+        inputSchema: z.object({
+            topic: z.string().describe('The topic to find resources for.'),
+        }),
+        outputSchema: z.object({
+            resources: z.array(ResourceSchema),
+        }),
+    },
+    async (input) => {
+        // In a real app, this would call a search API.
+        // For now, we'll return some mock data.
+        return {
+            resources: [
+                { type: 'article', title: `Article about ${input.topic}`, url: 'https://example.com/article' },
+                { type: 'book', title: `Book about ${input.topic}`, url: 'https://example.com/book' },
+            ],
+        };
+    }
+);
+
 
 export async function studentCourseAssistanceChatbot(input: StudentCourseAssistanceChatbotInput): Promise<StudentCourseAssistanceChatbotOutput> {
   return studentCourseAssistanceChatbotFlow(input);
@@ -38,10 +63,11 @@ const prompt = ai.definePrompt({
   name: 'studentCourseAssistanceChatbotPrompt',
   input: {schema: StudentCourseAssistanceChatbotInputSchema},
   output: {schema: StudentCourseAssistanceChatbotOutputSchema},
+  tools: [findResources],
   prompt: `You are a helpful and friendly AI assistant for students taking online courses. Your tone should be encouraging and supportive.
 
 You will answer student questions about the course material in a detailed and easy-to-understand way.
-After providing a thorough answer, you should suggest a list of 2-3 high-quality, relevant resources (like reputable online articles or key book chapters) that provide more information. Avoid suggesting videos. Try to ensure the links you provide are likely to be stable and from reputable sources.
+If, and only if, the question is complex and would benefit from external resources, use the findResources tool to find relevant articles or books. Do not use the tool for simple questions.
 
 Course Name: {{{courseName}}}
 Student Question: {{{question}}}

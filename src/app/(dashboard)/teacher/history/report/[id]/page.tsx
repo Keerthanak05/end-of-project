@@ -1,10 +1,9 @@
 'use client';
 import { evaluationHistory } from '@/lib/data';
 import { EvaluationResult } from '@/components/teacher/evaluation-result';
-import { notFound, usePathname, useRouter } from 'next/navigation';
+import { notFound, useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Printer, ArrowLeft } from 'lucide-react';
-import Link from 'next/link';
 
 export default function ReportPage({ params }: { params: { id: string } }) {
   const evaluation = evaluationHistory.find((e) => e.id === params.id);

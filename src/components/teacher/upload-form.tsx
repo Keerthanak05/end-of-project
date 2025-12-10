@@ -56,7 +56,7 @@ async function compressImage(file: File): Promise<File> {
                 } else {
                     if (height > MAX_HEIGHT) {
                         width *= MAX_HEIGHT / height;
-                        height = MAX_HEIGHT;
+                        width = MAX_HEIGHT;
                     }
                 }
                 canvas.width = width;

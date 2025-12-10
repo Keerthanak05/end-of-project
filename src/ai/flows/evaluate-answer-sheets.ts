@@ -17,7 +17,6 @@ const EvaluateAnswerSheetInputSchema = z.object({
     .describe(
       "A photo of a handwritten answer sheet, as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'."
     ),
-  answerKey: z.string().describe('The correct answers to the questions.'),
   studentName: z.string().describe('The name of the student who took the test.'),
   courseName: z.string().describe('The name of the course for the answer sheet.'),
 });
@@ -43,11 +42,10 @@ const evaluateAnswerSheetPrompt = ai.definePrompt({
   output: {schema: EvaluateAnswerSheetOutputSchema},
   prompt: `You are an expert teacher evaluating student answer sheets.
 
-  Evaluate the answer sheet based on the answer key provided. Provide a detailed evaluation of the student's work, and assign a grade.
+  Evaluate the answer sheet based on the content provided. Provide a detailed evaluation of the student's work, and assign a grade.
 
   Student Name: {{{studentName}}}
   Course Name: {{{courseName}}}
-  Answer Key: {{{answerKey}}}
   Answer Sheet: {{media url=answerSheetDataUri}}
 
   Ensure that the evaluation and grade are accurate and fair. Return the student name, course name, evaluation, and grade in the output.`,

@@ -7,7 +7,6 @@ import { z } from 'zod';
 import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2, Camera, ScanLine } from 'lucide-react';
 import { evaluateAnswerSheet, EvaluateAnswerSheetOutput } from '@/ai/flows/evaluate-answer-sheets';
@@ -19,7 +18,6 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 const uploadSchema = z.object({
   studentName: z.string().min(1, { message: 'Student name is required.' }),
   courseName: z.string().min(1, { message: 'Course name is required.' }),
-  answerKey: z.string().min(1, { message: 'Answer key is required.' }),
   answerSheet: z.instanceof(File).refine(file => file.size > 0, 'An answer sheet image or PDF is required.'),
   questionPaper: z.instanceof(File).optional(),
   referenceTextbook: z.instanceof(File).optional(),
@@ -43,13 +41,13 @@ export function UploadForm() {
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean | undefined>(undefined);
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [isCameraDialogOpen, setIsCameraDialogOpen] = useState(false);
 
   const form = useForm<UploadFormValues>({
     resolver: zodResolver(uploadSchema),
     defaultValues: {
       studentName: '',
       courseName: '',
-      answerKey: '',
       answerSheet: undefined,
       questionPaper: undefined,
       referenceTextbook: undefined,
@@ -57,34 +55,37 @@ export function UploadForm() {
   });
 
   useEffect(() => {
+    let stream: MediaStream | null = null;
+
+    const enableCamera = async () => {
+        if (isCameraDialogOpen) {
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({ video: true });
+                setHasCameraPermission(true);
+                if (videoRef.current) {
+                    videoRef.current.srcObject = stream;
+                }
+            } catch (error) {
+                console.error('Error accessing camera:', error);
+                setHasCameraPermission(false);
+                toast({
+                    variant: 'destructive',
+                    title: 'Camera Access Denied',
+                    description: 'Please enable camera permissions in your browser settings.',
+                });
+            }
+        }
+    };
+
+    enableCamera();
+
     return () => {
-        if (videoRef.current && videoRef.current.srcObject) {
-            const stream = videoRef.current.srcObject as MediaStream;
+        if (stream) {
             stream.getTracks().forEach(track => track.stop());
         }
     };
-}, []);
+}, [isCameraDialogOpen, toast]);
 
-
-  const handleCameraPermission = async () => {
-    if (hasCameraPermission === undefined) {
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({ video: true });
-        setHasCameraPermission(true);
-        if (videoRef.current) {
-          videoRef.current.srcObject = stream;
-        }
-      } catch (error) {
-        console.error('Error accessing camera:', error);
-        setHasCameraPermission(false);
-        toast({
-          variant: 'destructive',
-          title: 'Camera Access Denied',
-          description: 'Please enable camera permissions in your browser settings.',
-        });
-      }
-    }
-  };
 
   const captureImage = () => {
     if (videoRef.current && canvasRef.current) {
@@ -119,7 +120,6 @@ export function UploadForm() {
         const response = await evaluateAnswerSheet({
             studentName: data.studentName,
             courseName: data.courseName,
-            answerKey: data.answerKey,
             answerSheetDataUri,
         });
 
@@ -179,19 +179,6 @@ export function UploadForm() {
                     />
                     <FormField
                     control={form.control}
-                    name="answerKey"
-                    render={({ field }) => (
-                        <FormItem>
-                        <FormLabel>Answer Key</FormLabel>
-                        <FormControl>
-                            <Textarea placeholder="Provide the correct answers..." className="min-h-[150px]" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                        </FormItem>
-                    )}
-                    />
-                    <FormField
-                    control={form.control}
                     name="answerSheet"
                     render={({ field: { onChange, value, ...fieldProps } }) => (
                         <FormItem>
@@ -205,7 +192,7 @@ export function UploadForm() {
                                     {...fieldProps}
                                 />
                             </FormControl>
-                            <Dialog onOpenChange={(open) => open && handleCameraPermission()}>
+                            <Dialog open={isCameraDialogOpen} onOpenChange={setIsCameraDialogOpen}>
                                 <DialogTrigger asChild>
                                     <Button type="button" variant="outline" size="icon">
                                         <Camera className="h-4 w-4" />
@@ -299,7 +286,7 @@ export function UploadForm() {
             </CardHeader>
             <CardContent className="flex items-center justify-center p-10">
                 <Loader2 className="h-8 w-8 animate-spin text-primary" />
-                <p className="ml-4 text-muted-foreground">The AI is analyzing the answer sheet...</p>
+                <p className="ml-4 text-muted-foreground">The AI can now analyze the answer sheet without an answer key...</p>
             </CardContent>
         </Card>
       )}

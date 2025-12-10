@@ -34,10 +34,10 @@ export type Evaluation = Omit<EvaluateAnswerSheetOutput, 'overallGrade'> & {
 export const users: User[] = [
   { id: '1', name: 'Admin User', email: 'admin@autograd.com', role: 'Admin' },
   { id: '2', name: 'Dr. Alan Grant', email: 'teacher@autograd.com', role: 'Teacher' },
-  { id: '3', name: 'Lex Murphy', email: 'student@autograd.com', role: 'Student' },
+  { id: '3', name: 'Riya', email: 'student@autograd.com', role: 'Student' },
   { id: '4', name: 'Dr. Ian Malcolm', email: 'imalcolm@autograd.com', role: 'Teacher' },
-  { id: '5', name: 'Tim Murphy', email: 'tmurphy@autograd.com', role: 'Student' },
-  { id: '6', name: 'Ellie Sattler', email: 'esattler@autograd.com', role: 'Student' },
+  { id: '5', name: 'Vinutha', email: 'tmurphy@autograd.com', role: 'Student' },
+  { id: '6', name: 'Simrah', email: 'esattler@autograd.com', role: 'Student' },
   { id: '7', name: 'John Hammond', email: 'jhammond@autograd.com', role: 'Admin' },
 ];
 
@@ -86,7 +86,7 @@ export const grades: Grade[] = [
 export const evaluationHistory: Evaluation[] = [
   { 
     id: 'e1', 
-    studentName: 'Lex Murphy', 
+    studentName: 'Riya', 
     courseName: 'Circuit Analysis', 
     date: '2024-05-20', 
     grade: 'A+',
@@ -97,7 +97,7 @@ export const evaluationHistory: Evaluation[] = [
   },
   { 
     id: 'e2', 
-    studentName: 'Tim Murphy', 
+    studentName: 'Vinutha', 
     courseName: 'Advanced Algorithmic Design', 
     date: '2024-05-18', 
     grade: 'F',
@@ -109,7 +109,7 @@ export const evaluationHistory: Evaluation[] = [
   },
   { 
     id: 'e3', 
-    studentName: 'Ellie Sattler', 
+    studentName: 'Simrah', 
     courseName: 'History of Ancient Civilizations', 
     date: '2024-05-15', 
     grade: 'A',

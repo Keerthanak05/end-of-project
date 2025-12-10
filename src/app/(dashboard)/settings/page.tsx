@@ -6,15 +6,13 @@ import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useToast } from "@/hooks/use-toast";
 import { Palette, Save } from "lucide-react";
-import { useState } from "react";
+import { useTheme } from "@/components/theme-provider";
 
 export default function SettingsPage() {
     const { toast } = useToast();
-    const [theme, setTheme] = useState("light");
+    const { theme, setTheme } = useTheme();
 
     const handleSaveChanges = () => {
-        // In a real app, you'd save these settings to a backend.
-        console.log("Saving settings:", { theme });
         toast({
             title: "Settings Saved",
             description: "Your preferences have been updated.",
@@ -26,7 +24,7 @@ export default function SettingsPage() {
             <Card className="w-full max-w-3xl mx-auto">
                 <CardHeader>
                     <CardTitle>Settings</CardTitle>
-                    <CardDescription>Manage your account and application preferences.</CardDescription>
+                    <CardDescription>Manage your application preferences.</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-8">
                     <div className="space-y-6">
@@ -37,7 +35,7 @@ export default function SettingsPage() {
                         <div className="pl-9">
                             <Label className="text-base">Theme</Label>
                             <p className="text-sm text-muted-foreground mb-4">Select the color scheme for the application.</p>
-                            <RadioGroup defaultValue="light" value={theme} onValueChange={setTheme} className="flex flex-col sm:flex-row gap-4">
+                            <RadioGroup value={theme} onValueChange={setTheme} className="flex flex-col sm:flex-row gap-4">
                                 <Label htmlFor="r1" className="flex items-center gap-2 border rounded-md p-4 flex-1 hover:bg-accent hover:text-accent-foreground cursor-pointer [&:has([data-state=checked])]:border-primary">
                                     <RadioGroupItem value="light" id="r1" />
                                     <span>Light Mode</span>

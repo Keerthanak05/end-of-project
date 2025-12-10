@@ -87,12 +87,12 @@ export const evaluationHistory: Evaluation[] = [
   { 
     id: 'e1', 
     studentName: 'Lex Murphy', 
-    courseName: 'Introduction to Quantum Physics', 
+    courseName: 'Circuit Analysis', 
     date: '2024-05-20', 
-    grade: 'A-',
+    grade: 'A+',
     questionBreakdown: [
-      { question: 'What is wave-particle duality?', extractedAnswer: 'It means things can be both waves and particles at the same time.', aiFeedback: 'Correct, but a bit simplistic. A more complete answer would mention that quantum objects exhibit properties of both, depending on how they are measured.', score: 8, maxScore: 10 },
-      { question: 'Explain the Heisenberg Uncertainty Principle.', extractedAnswer: 'You cannot know both the position and momentum of a particle.', aiFeedback: 'Excellent and concise. This captures the core idea perfectly.', score: 10, maxScore: 10 }
+      { question: 'State Ohm\'s Law.', extractedAnswer: 'V = IR, where V is voltage, I is current, and R is resistance.', aiFeedback: 'Perfectly stated. This is the fundamental equation for circuit analysis.', score: 10, maxScore: 10 },
+      { question: 'What is Kirchhoff\'s Current Law (KCL)?', extractedAnswer: 'The sum of currents entering a node is equal to the sum of currents leaving the node.', aiFeedback: 'Correct. This demonstrates a clear understanding of the principle of conservation of charge.', score: 10, maxScore: 10 }
     ]
   },
   { 

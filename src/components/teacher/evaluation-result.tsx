@@ -23,7 +23,7 @@ export function EvaluationResult({ result, isStreaming = false }: EvaluationResu
                 <CardTitle>Evaluation Result</CardTitle>
                 <CardDescription>For {result.studentName} in {result.courseName}</CardDescription>
             </div>
-            <div className="text-right">
+            <div className="text-right flex-shrink-0">
                 <p className="text-sm text-muted-foreground">Final Grade</p>
                 <Badge className="text-2xl mt-1 min-w-[120px] flex justify-center items-center" variant={isStreaming ? 'secondary' : 'default'}>
                   {isStreaming ? <Loader2 className="h-5 w-5 animate-spin mr-2"/> : null}

@@ -12,23 +12,30 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import Link from 'next/link';
+import { users } from '@/lib/data';
+
+// In a real app, you'd get the current user from an auth context.
+const currentUser = users.find(u => u.role === 'Admin');
 
 export function UserMenu() {
+
+  if (!currentUser) return null;
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" className="relative h-8 w-8 rounded-full">
           <Avatar className="h-8 w-8">
-            <AvatarImage src="https://image2url.com/images/1765348518200-e96f6857-8113-4f48-a1f8-38e0eb075468.jpeg" alt="KEERTHANA" />
-            <AvatarFallback>K</AvatarFallback>
+            <AvatarImage src="https://image2url.com/images/1765348518200-e96f6857-8113-4f48-a1f8-38e0eb075468.jpeg" alt={currentUser.name} />
+            <AvatarFallback>{currentUser.name.charAt(0)}</AvatarFallback>
           </Avatar>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-56" align="end" forceMount>
         <DropdownMenuLabel className="font-normal">
           <div className="flex flex-col space-y-1">
-            <p className="text-sm font-medium leading-none">KEERTHANA</p>
-            <p className="text-xs leading-none text-muted-foreground">kirthipk5@gmail.com</p>
+            <p className="text-sm font-medium leading-none">{currentUser.name}</p>
+            <p className="text-xs leading-none text-muted-foreground">{currentUser.email}</p>
           </div>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />

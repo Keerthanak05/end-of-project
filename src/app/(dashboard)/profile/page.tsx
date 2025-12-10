@@ -6,16 +6,20 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Upload } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { useState } from "react";
 import { Textarea } from "@/components/ui/textarea";
+import { users } from "@/lib/data";
+
+// In a real app, you'd get the current user from an auth context.
+const currentUser = users.find(u => u.role === 'Admin');
 
 export default function ProfilePage() {
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
 
-  const [name, setName] = useState("KEERTHANA");
-  const [email, setEmail] = useState("kirthipk5@gmail.com");
+  const [name, setName] = useState(currentUser?.name || "Admin User");
+  const [email, setEmail] = useState(currentUser?.email || "admin@example.com");
   const [bio, setBio] = useState("A passionate learner and aspiring software developer, currently focused on expanding my knowledge in computer science and exploring new technologies.");
   const [avatar, setAvatar] = useState("https://image2url.com/images/1765348518200-e96f6857-8113-4f48-a1f8-38e0eb075468.jpeg");
   const [newAvatarFile, setNewAvatarFile] = useState<File | null>(null);
@@ -43,8 +47,6 @@ export default function ProfilePage() {
       setEmail(updatedEmail);
       setBio(updatedBio);
       
-      // If a new avatar was selected, we would normally upload it here
-      // and get a new URL. For now, we'll just keep the preview.
       if (newAvatarFile) {
         // In a real app: uploadFile(newAvatarFile).then(url => setAvatar(url));
       }
@@ -57,6 +59,8 @@ export default function ProfilePage() {
     }, 1500);
   }
 
+  if (!currentUser) return null;
+
   return (
     <div className="p-4 sm:p-8">
         <Card className="w-full max-w-2xl mx-auto">
@@ -68,7 +72,7 @@ export default function ProfilePage() {
                 <form onSubmit={handleSubmit} className="space-y-6">
                     <div className="flex items-center space-x-6">
                          <Avatar className="h-24 w-24">
-                            <AvatarImage src={avatar} alt="@user" />
+                            <AvatarImage src={avatar} alt={name} />
                             <AvatarFallback>{name.charAt(0)}</AvatarFallback>
                         </Avatar>
                         <div className="space-y-2">

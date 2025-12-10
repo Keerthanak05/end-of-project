@@ -20,8 +20,6 @@ const uploadSchema = z.object({
   studentName: z.string().min(1, { message: 'Student name is required.' }),
   courseName: z.string().min(1, { message: 'Course name is required.' }),
   answerSheet: z.instanceof(File).refine(file => file.size > 0, 'An answer sheet image or PDF is required.'),
-  questionPaper: z.instanceof(File).optional(),
-  referenceTextbook: z.instanceof(File).optional(),
 });
 
 type UploadFormValues = z.infer<typeof uploadSchema>;
@@ -103,8 +101,6 @@ export function UploadForm() {
       studentName: '',
       courseName: '',
       answerSheet: undefined,
-      questionPaper: undefined,
-      referenceTextbook: undefined,
     },
   });
 
@@ -340,46 +336,6 @@ export function UploadForm() {
                     )}
                     />
 
-                    <FormField
-                    control={form.control}
-                    name="questionPaper"
-                    render={({ field: { onChange, value, ...fieldProps } }) => (
-                        <FormItem>
-                        <FormLabel>Question Paper (Optional PDF)</FormLabel>
-                        <FormControl>
-                            <Input 
-                                type="file" 
-                                accept="application/pdf"
-                                onChange={(e) => onChange(e.target.files?.[0])}
-                                {...fieldProps}
-                                disabled={isLoading}
-                             />
-                        </FormControl>
-                        <FormMessage />
-                        </FormItem>
-                    )}
-                    />
-                    
-                    <FormField
-                    control={form.control}
-                    name="referenceTextbook"
-                    render={({ field: { onChange, value, ...fieldProps } }) => (
-                        <FormItem>
-                        <FormLabel>Reference Textbook (Optional PDF)</FormLabel>
-                        <FormControl>
-                            <Input 
-                                type="file" 
-                                accept="application/pdf"
-                                onChange={(e) => onChange(e.target.files?.[0])}
-                                {...fieldProps}
-                                disabled={isLoading}
-                             />
-                        </FormControl>
-                        <FormMessage />
-                        </FormItem>
-                    )}
-                    />
-
                     <Button type="submit" className="w-full" disabled={isLoading}>
                     {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                     {isLoading ? 'Evaluating...' : 'Evaluate'}
@@ -393,3 +349,5 @@ export function UploadForm() {
     </div>
   );
 }
+
+    

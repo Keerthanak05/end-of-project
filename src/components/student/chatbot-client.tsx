@@ -20,8 +20,8 @@ interface Message {
   resources?: Resource[];
 }
 
-const resourceIcons = {
-  video: <Youtube className="h-4 w-4" />,
+const resourceIcons: Record<Resource['type'], React.ReactNode> = {
+  video: <Youtube className="h-4 w-4 text-red-500" />,
   article: <FileText className="h-4 w-4" />,
   book: <Book className="h-4 w-4" />,
 };

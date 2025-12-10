@@ -1,6 +1,6 @@
 'use client';
-import { useState } from 'react';
-import Link from 'next/link';
+import { useState, useRef } from 'react';
+import { useReactToPrint } from 'react-to-print';
 import {
   Card,
   CardContent,
@@ -19,7 +19,7 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { evaluationHistory, type Evaluation } from '@/lib/data';
 import { Button } from '@/components/ui/button';
-import { MoreHorizontal } from 'lucide-react';
+import { MoreHorizontal, Download } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -37,10 +37,24 @@ import { EvaluationResult } from '@/components/teacher/evaluation-result';
 
 export default function TeacherHistoryPage() {
   const [selectedEvaluation, setSelectedEvaluation] = useState<Evaluation | null>(null);
+  const reportRef = useRef<HTMLDivElement>(null);
 
+  const handlePrint = useReactToPrint({
+    content: () => reportRef.current,
+    documentTitle: `evaluation-report-${selectedEvaluation?.studentName.replace(' ', '_')}-${selectedEvaluation?.id}`,
+  });
+  
   const handleViewDetails = (evaluation: Evaluation) => {
     setSelectedEvaluation(evaluation);
   };
+
+  const handleDownload = (evaluation: Evaluation) => {
+    setSelectedEvaluation(evaluation);
+    // Timeout to allow state to update before printing
+    setTimeout(() => {
+        handlePrint();
+    }, 100);
+  }
 
   return (
     <div className="space-y-4">
@@ -89,10 +103,9 @@ export default function TeacherHistoryPage() {
                               View Details
                             </DropdownMenuItem>
                           </DialogTrigger>
-                          <DropdownMenuItem asChild>
-                            <Link href={`/teacher/history/report/${e.id}`} target="_blank" rel="noopener noreferrer">
-                              Download Report
-                            </Link>
+                          <DropdownMenuItem onClick={() => handleDownload(e)}>
+                            <Download className="mr-2 h-4 w-4" />
+                            Download Report
                           </DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>
@@ -114,6 +127,16 @@ export default function TeacherHistoryPage() {
           </Table>
         </CardContent>
       </Card>
+      
+      {/* Hidden component for printing */}
+      <div className="hidden">
+        {selectedEvaluation && (
+            <div ref={reportRef}>
+                <EvaluationResult result={{...selectedEvaluation, overallGrade: selectedEvaluation.grade}} />
+            </div>
+        )}
+      </div>
+
     </div>
   );
 }

@@ -1,10 +1,13 @@
+'use client';
+import { useState } from 'react';
+import Link from 'next/link';
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card"
+} from '@/components/ui/card';
 import {
   Table,
   TableBody,
@@ -12,26 +15,40 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table"
-import { Badge } from "@/components/ui/badge"
-import { evaluationHistory } from "@/lib/data"
-import { Button } from "@/components/ui/button"
-import { MoreHorizontal } from "lucide-react"
+} from '@/components/ui/table';
+import { Badge } from '@/components/ui/badge';
+import { evaluationHistory, type Evaluation } from '@/lib/data';
+import { Button } from '@/components/ui/button';
+import { MoreHorizontal } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
+} from '@/components/ui/dropdown-menu';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
+import { EvaluationResult } from '@/components/teacher/evaluation-result';
 
 export default function TeacherHistoryPage() {
+  const [selectedEvaluation, setSelectedEvaluation] = useState<Evaluation | null>(null);
+
+  const handleViewDetails = (evaluation: Evaluation) => {
+    setSelectedEvaluation(evaluation);
+  };
+
   return (
     <div className="space-y-4">
       <h2 className="text-2xl font-bold tracking-tight">Evaluation History</h2>
       <p className="text-muted-foreground">
         A list of past answer sheet evaluations you have performed.
       </p>
-      
+
       <Card>
         <CardHeader>
           <CardTitle>Past Evaluations</CardTitle>
@@ -58,18 +75,38 @@ export default function TeacherHistoryPage() {
                     <Badge variant={e.grade.startsWith('A') ? 'default' : e.grade.startsWith('F') ? 'destructive' : 'secondary'}>{e.grade}</Badge>
                   </TableCell>
                   <TableCell className="text-right">
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" className="h-8 w-8 p-0">
-                          <span className="sr-only">Open menu</span>
-                          <MoreHorizontal className="h-4 w-4" />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        <DropdownMenuItem>View Details</DropdownMenuItem>
-                        <DropdownMenuItem>Download Report</DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
+                    <Dialog>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="ghost" className="h-8 w-8 p-0">
+                            <span className="sr-only">Open menu</span>
+                            <MoreHorizontal className="h-4 w-4" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          <DialogTrigger asChild>
+                            <DropdownMenuItem onSelect={() => handleViewDetails(e)}>
+                              View Details
+                            </DropdownMenuItem>
+                          </DialogTrigger>
+                          <DropdownMenuItem asChild>
+                            <Link href={`/teacher/history/report/${e.id}`} target="_blank">
+                              Download Report
+                            </Link>
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                      {selectedEvaluation?.id === e.id && (
+                        <DialogContent className="sm:max-w-3xl">
+                          <DialogHeader>
+                            <DialogTitle>Evaluation Details</DialogTitle>
+                          </DialogHeader>
+                          <div className="max-h-[70vh] overflow-y-auto p-1">
+                             <EvaluationResult result={{...selectedEvaluation, overallGrade: selectedEvaluation.grade}} />
+                          </div>
+                        </DialogContent>
+                      )}
+                    </Dialog>
                   </TableCell>
                 </TableRow>
               ))}
@@ -78,5 +115,5 @@ export default function TeacherHistoryPage() {
         </CardContent>
       </Card>
     </div>
-  )
+  );
 }

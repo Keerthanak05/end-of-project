@@ -1,3 +1,5 @@
+import { EvaluateAnswerSheetOutput } from "@/ai/schemas";
+
 export type User = {
   id: string;
   name: string;
@@ -22,13 +24,12 @@ export type Grade = {
     date: string;
 }
 
-export type Evaluation = {
+export type Evaluation = Omit<EvaluateAnswerSheetOutput, 'overallGrade'> & {
   id: string;
-  studentName: string;
-  courseName: string;
   date: string;
-  grade: string;
-}
+  grade: string; // This is the overallGrade, just named differently for historical reasons
+};
+
 
 export const users: User[] = [
   { id: '1', name: 'Admin User', email: 'admin@autograd.com', role: 'Admin' },
@@ -83,9 +84,37 @@ export const grades: Grade[] = [
 ]
 
 export const evaluationHistory: Evaluation[] = [
-  { id: 'e1', studentName: 'Lex Murphy', courseName: 'Introduction to Quantum Physics', date: '2024-05-20', grade: 'A-' },
-  { id: 'e2', studentName: 'Tim Murphy', courseName: 'Advanced Algorithmic Design', date: '2024-05-18', grade: 'B' },
-  { id: 'e3', studentName: 'Ellie Sattler', courseName: 'History of Ancient Civilizations', date: '2024-05-15', grade: 'A' },
-  { id: 'e4', studentName: 'Lex Murphy', courseName: 'Creative Writing Workshop', date: '2024-05-12', grade: 'C+' },
-  { id: 'e5', studentName: 'Tim Murphy', courseName: 'Introduction to Quantum Physics', date: '2024-05-10', grade: 'B+' },
-]
+  { 
+    id: 'e1', 
+    studentName: 'Lex Murphy', 
+    courseName: 'Introduction to Quantum Physics', 
+    date: '2024-05-20', 
+    grade: 'A-',
+    questionBreakdown: [
+      { question: 'What is wave-particle duality?', extractedAnswer: 'It means things can be both waves and particles at the same time.', aiFeedback: 'Correct, but a bit simplistic. A more complete answer would mention that quantum objects exhibit properties of both, depending on how they are measured.', score: 8, maxScore: 10 },
+      { question: 'Explain the Heisenberg Uncertainty Principle.', extractedAnswer: 'You cannot know both the position and momentum of a particle.', aiFeedback: 'Excellent and concise. This captures the core idea perfectly.', score: 10, maxScore: 10 }
+    ]
+  },
+  { 
+    id: 'e2', 
+    studentName: 'Tim Murphy', 
+    courseName: 'Advanced Algorithmic Design', 
+    date: '2024-05-18', 
+    grade: 'B',
+    questionBreakdown: [
+      { question: 'What is the time complexity of a binary search?', extractedAnswer: 'O(log n)', aiFeedback: 'Correct!', score: 10, maxScore: 10 },
+      { question: 'Describe Dijkstra\'s algorithm.', extractedAnswer: 'It finds the shortest path in a graph. It uses a priority queue.', aiFeedback: 'Good start. You should also mention that it works for graphs with non-negative edge weights.', score: 7, maxScore: 10 }
+    ]
+  },
+  { 
+    id: 'e3', 
+    studentName: 'Ellie Sattler', 
+    courseName: 'History of Ancient Civilizations', 
+    date: '2024-05-15', 
+    grade: 'A',
+    questionBreakdown: [
+        { question: 'Describe the function of the pyramids in Ancient Egypt.', extractedAnswer: 'They were tombs for the pharaohs, built to protect them in the afterlife.', aiFeedback: 'Accurate and well-stated. You could also have mentioned their religious significance and the complex construction process.', score: 9, maxScore: 10 },
+        { question: 'Who was Julius Caesar?', extractedAnswer: 'A Roman general and dictator who was assassinated.', aiFeedback: 'Correct. You captured the key points of his life and death.', score: 10, maxScore: 10 }
+    ]
+  },
+];

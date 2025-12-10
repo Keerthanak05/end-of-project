@@ -356,7 +356,7 @@ export function UploadForm() {
         <Card>
             <CardHeader>
                 <CardTitle>Evaluation in Progress</CardTitle>
-            </Header>
+            </CardHeader>
             <CardContent className="flex items-center justify-center p-10">
                 <Loader2 className="h-8 w-8 animate-spin text-primary" />
                 <p className="ml-4 text-muted-foreground">The AI is analyzing the answer sheet...</p>

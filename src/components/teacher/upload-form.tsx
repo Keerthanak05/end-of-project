@@ -25,13 +25,29 @@ const uploadSchema = z.object({
 
 type UploadFormValues = z.infer<typeof uploadSchema>;
 
-function fileToDataUri(file: File): Promise<string> {
-    return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result as string);
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
+async function uploadFileToPublicService(file: File): Promise<string> {
+    const formData = new FormData();
+    formData.append('file', file);
+    
+    // Using a free, temporary file hosting service for demonstration.
+    // In a real application, you would use a service like Firebase Storage
+    // with signed URLs for secure, direct uploads.
+    const response = await fetch('https://file.io/?expires=1d', {
+        method: 'POST',
+        body: formData,
     });
+
+    if (!response.ok) {
+        throw new Error('File upload failed.');
+    }
+
+    const result = await response.json();
+    if (!result.success) {
+        throw new Error('File upload service returned an error.');
+    }
+    
+    // The link from file.io is the download link, which is what we need.
+    return result.link;
 }
 
 async function compressImage(file: File): Promise<File> {
@@ -177,23 +193,22 @@ export function UploadForm() {
             });
         }
         
-        // Handle PDF separately as it can't be compressed this way
-        if (answerSheetFile.type === 'application/pdf' && answerSheetFile.size > 20 * 1024 * 1024) {
-            toast({
-                title: 'File Too Large',
-                description: 'PDF files larger than 20MB cannot be processed. Please upload a smaller file.',
-                variant: 'destructive',
-            });
-            setIsLoading(false);
-            return;
-        }
+        toast({
+          title: 'Uploading File',
+          description: 'Your file is being uploaded. This may take a moment.',
+        });
+
+        const answerSheetUrl = await uploadFileToPublicService(answerSheetFile);
         
-        const answerSheetDataUri = await fileToDataUri(answerSheetFile);
-        
+        toast({
+          title: 'File Uploaded, Evaluating...',
+          description: 'The AI is now analyzing the answer sheet.',
+        });
+
         const response = await evaluateAnswerSheet({
             studentName: data.studentName,
             courseName: data.courseName,
-            answerSheetDataUri,
+            answerSheetUrl,
         });
 
         setResult(response);
@@ -206,7 +221,7 @@ export function UploadForm() {
       console.error(error);
       toast({
         title: 'Evaluation Failed',
-        description: 'Something went wrong. The file might be too large or the format is not supported. Please check the console and try again.',
+        description: 'Something went wrong. The file could not be uploaded or evaluated. Please check the console and try again.',
         variant: 'destructive',
       });
     } finally {
@@ -286,7 +301,8 @@ export function UploadForm() {
                                                 <AlertTitle>Camera Access Required</AlertTitle>
                                                 <AlertDescription>
                                                     Please allow camera access in your browser to use this feature.
-                                                </AlertDescription>
+                                                </Aler` +
+      `tDescription>
                                             </Alert>
                                         )}
                                     </div>

@@ -43,7 +43,9 @@ function ReportContent() {
             <Printer className="mr-2 h-4 w-4" /> Print or Save PDF
           </Button>
         </div>
-        <EvaluationResult result={{ ...reportData, overallGrade: reportData.grade }} />
+        <div className="printable-area">
+          <EvaluationResult result={{ ...reportData, overallGrade: reportData.grade }} />
+        </div>
       </div>
 
        <style jsx global>{`
@@ -62,9 +64,6 @@ function ReportContent() {
           }
         }
       `}</style>
-      <div className="printable-area">
-         <EvaluationResult result={{ ...reportData, overallGrade: reportData.grade }} />
-      </div>
     </div>
   );
 }

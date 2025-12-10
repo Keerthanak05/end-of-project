@@ -1,21 +1,31 @@
 'use client';
 
 import { useState } from 'react';
-import { studentCourseAssistanceChatbot } from '@/ai/flows/student-course-assistance-chatbot';
+import { studentCourseAssistanceChatbot, type StudentCourseAssistanceChatbotOutput } from '@/ai/flows/student-course-assistance-chatbot';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { Send, Loader2, Bot, User, Youtube } from 'lucide-react';
+import { Send, Loader2, Bot, User, Youtube, Book, FileText } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
+import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
+
+type Resource = NonNullable<StudentCourseAssistanceChatbotOutput['resources']>[number];
 
 interface Message {
   sender: 'user' | 'bot';
   text: string;
-  youtubeLink?: string;
+  resources?: Resource[];
 }
+
+const resourceIcons = {
+  video: <Youtube className="h-4 w-4" />,
+  article: <FileText className="h-4 w-4" />,
+  book: <Book className="h-4 w-4" />,
+};
+
 
 export function ChatbotClient() {
   const [messages, setMessages] = useState<Message[]>([]);
@@ -37,7 +47,7 @@ export function ChatbotClient() {
         courseName: 'General Inquiry', // This could be dynamic in a real app
         studentId: 'student123',
       });
-      const botMessage: Message = { sender: 'bot', text: response.answer, youtubeLink: response.youtubeLink };
+      const botMessage: Message = { sender: 'bot', text: response.answer, resources: response.resources };
       setMessages((prev) => [...prev, botMessage]);
     } catch (error) {
       console.error(error);
@@ -47,7 +57,7 @@ export function ChatbotClient() {
         variant: 'destructive',
       });
       // Optionally remove the user's message if the bot fails to respond
-      setMessages(prev => prev.slice(0, -1));
+      // setMessages(prev => prev.slice(0, -1));
     } finally {
       setIsLoading(false);
     }
@@ -81,13 +91,20 @@ export function ChatbotClient() {
                 )}
               >
                 <p className="whitespace-pre-wrap">{message.text}</p>
-                 {message.youtubeLink && (
-                  <Button asChild variant="link" className="px-0 h-auto mt-2 text-red-600 dark:text-red-400">
-                    <Link href={message.youtubeLink} target="_blank" rel="noopener noreferrer">
-                      <Youtube className="mr-2" />
-                      Watch on YouTube
-                    </Link>
-                  </Button>
+                 {message.resources && message.resources.length > 0 && (
+                  <div className='mt-4'>
+                    <h4 className="font-semibold mb-2 text-xs uppercase tracking-wider">Further Reading:</h4>
+                    <div className="space-y-2">
+                        {message.resources.map((resource, rIndex) => (
+                             <Button key={rIndex} asChild variant="outline" className="w-full justify-start gap-2 h-auto py-2">
+                                <Link href={resource.url} target="_blank" rel="noopener noreferrer">
+                                    {resourceIcons[resource.type] || <FileText className="h-4 w-4" />}
+                                    <span className="truncate flex-1 text-left">{resource.title}</span>
+                                </Link>
+                            </Button>
+                        ))}
+                    </div>
+                  </div>
                 )}
               </div>
               {message.sender === 'user' && (

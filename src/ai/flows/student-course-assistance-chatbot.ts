@@ -1,5 +1,3 @@
-// Implemented the student course assistance chatbot Genkit flow to help students with course-related questions.
-
 'use server';
 
 /**
@@ -20,9 +18,15 @@ const StudentCourseAssistanceChatbotInputSchema = z.object({
 });
 export type StudentCourseAssistanceChatbotInput = z.infer<typeof StudentCourseAssistanceChatbotInputSchema>;
 
+const ResourceSchema = z.object({
+  type: z.enum(['video', 'article', 'book']).describe('The type of the resource.'),
+  title: z.string().describe('The title of the resource.'),
+  url: z.string().url().describe('The URL of the resource.'),
+});
+
 const StudentCourseAssistanceChatbotOutputSchema = z.object({
   answer: z.string().describe('A detailed, helpful, and friendly answer to the student\u0027s question.'),
-  youtubeLink: z.string().url().optional().describe('A relevant YouTube URL to a video that helps explain the topic further.'),
+  resources: z.array(ResourceSchema).optional().describe('A list of relevant resources (videos, articles, etc.) to help explain the topic further.'),
 });
 export type StudentCourseAssistanceChatbotOutput = z.infer<typeof StudentCourseAssistanceChatbotOutputSchema>;
 
@@ -37,7 +41,7 @@ const prompt = ai.definePrompt({
   prompt: `You are a helpful and friendly AI assistant for students taking online courses.
 
 You will answer student questions about the course material in a detailed and easy-to-understand way.
-After providing the answer, you MUST find and include a relevant YouTube link that provides more information or a visual explanation of the topic.
+After providing the answer, you MUST find and include a list of 2-3 relevant resources (like YouTube videos or online articles) that provide more information or a visual explanation of the topic.
 
 Course Name: {{{courseName}}}
 Student Question: {{{question}}}

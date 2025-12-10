@@ -17,7 +17,7 @@ export default function ProfilePage() {
   const [name, setName] = useState("Vinutha Naik");
   const [email, setEmail] = useState("vinutha@gmail.com");
   const [bio, setBio] = useState("A passionate learner and aspiring software developer, currently focused on expanding my knowledge in computer science and exploring new technologies.");
-  const [avatar, setAvatar] = useState("https://i.pravatar.cc/150?img=35");
+  const [avatar, setAvatar] = useState("https://image2url.com/images/1765348239283-b79cea46-0d55-422f-b9ba-43dca064f0ae.png");
   const [newAvatarFile, setNewAvatarFile] = useState<File | null>(null);
 
   const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {

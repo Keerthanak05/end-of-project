@@ -5,6 +5,7 @@
  *
  * - evaluateAnswerSheet - A function that handles the evaluation of a handwritten answer sheet.
  * - EvaluateAnswerSheetInput - The input type for the evaluateAnswerSheet function.
+ * - QuestionEvaluation - The type for a single question's evaluation.
  * - EvaluateAnswerSheetOutput - The return type for the evaluateAnswerSheet function.
  */
 
@@ -24,13 +25,15 @@ const EvaluateAnswerSheetInputSchema = z.object({
 
 export type EvaluateAnswerSheetInput = z.infer<typeof EvaluateAnswerSheetInputSchema>;
 
-const QuestionEvaluationSchema = z.object({
+export const QuestionEvaluationSchema = z.object({
   question: z.string().describe("The question being evaluated."),
   extractedAnswer: z.string().describe("The student's answer to this question, as extracted from the sheet."),
   aiFeedback: z.string().describe("The AI's specific feedback for this answer."),
   score: z.number().describe("The score awarded for this answer."),
   maxScore: z.number().describe("The maximum possible score for this question.")
 });
+export type QuestionEvaluation = z.infer<typeof QuestionEvaluationSchema>;
+
 
 const EvaluateAnswerSheetOutputSchema = z.object({
   studentName: z.string().describe('The name of the student who took the test.'),
@@ -41,8 +44,10 @@ const EvaluateAnswerSheetOutputSchema = z.object({
 
 export type EvaluateAnswerSheetOutput = z.infer<typeof EvaluateAnswerSheetOutputSchema>;
 
-export async function evaluateAnswerSheet(input: EvaluateAnswerSheetInput): Promise<EvaluateAnswerSheetOutput> {
-  return evaluateAnswerSheetFlow(input);
+
+export async function evaluateAnswerSheet(input: EvaluateAnswerSheetInput) {
+  const {stream} = evaluateAnswerSheetFlow(input);
+  return stream;
 }
 
 const evaluateAnswerSheetPrompt = ai.definePrompt({
@@ -73,9 +78,22 @@ const evaluateAnswerSheetFlow = ai.defineFlow(
     name: 'evaluateAnswerSheetFlow',
     inputSchema: EvaluateAnswerSheetInputSchema,
     outputSchema: EvaluateAnswerSheetOutputSchema,
+    stream: {
+      schema: QuestionEvaluationSchema
+    }
   },
-  async input => {
-    const {output} = await evaluateAnswerSheetPrompt(input);
+  async (input, streamingCallback) => {
+    const {output} = await evaluateAnswerSheetPrompt(input, {
+        stream: async (chunk) => {
+            if (chunk.questionBreakdown) {
+              const lastItem = chunk.questionBreakdown[chunk.questionBreakdown.length - 1];
+              if (lastItem) {
+                streamingCallback(lastItem);
+              }
+            }
+        }
+    });
+
     return output!;
   }
 );

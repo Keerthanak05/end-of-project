@@ -9,7 +9,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2, Camera, ScanLine } from 'lucide-react';
-import { evaluateAnswerSheet, EvaluateAnswerSheetOutput } from '@/ai/flows/evaluate-answer-sheets';
+import { evaluateAnswerSheet, EvaluateAnswerSheetOutput, QuestionEvaluation } from '@/ai/flows/evaluate-answer-sheets';
 import { EvaluationResult } from './evaluation-result';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogClose } from '@/components/ui/dialog';
@@ -29,9 +29,6 @@ async function uploadFileToPublicService(file: File): Promise<string> {
     const formData = new FormData();
     formData.append('file', file);
     
-    // Using a free, temporary file hosting service for demonstration.
-    // In a real application, you would use a service like Firebase Storage
-    // with signed URLs for secure, direct uploads.
     const response = await fetch('https://file.io/?expires=1d', {
         method: 'POST',
         body: formData,
@@ -46,7 +43,6 @@ async function uploadFileToPublicService(file: File): Promise<string> {
         throw new Error('File upload service returned an error.');
     }
     
-    // The link from file.io is the download link, which is what we need.
     return result.link;
 }
 
@@ -201,16 +197,51 @@ export function UploadForm() {
         
         toast({
           title: 'File Uploaded, Evaluating...',
-          description: 'The AI is now analyzing the answer sheet.',
+          description: 'The AI is now analyzing the answer sheet. Results will appear as they are ready.',
         });
+        
+        // Initialize a partial result object
+        const partialResult: EvaluateAnswerSheetOutput = {
+          studentName: data.studentName,
+          courseName: data.courseName,
+          overallGrade: 'In Progress...',
+          questionBreakdown: [],
+        };
+        setResult(partialResult);
 
-        const response = await evaluateAnswerSheet({
+        const stream = await evaluateAnswerSheet({
             studentName: data.studentName,
             courseName: data.courseName,
             answerSheetUrl,
         });
 
-        setResult(response);
+        for await (const chunk of stream) {
+            setResult(prevResult => {
+                if (!prevResult) return null; // Should not happen
+                
+                // Check if the question is already in the breakdown to avoid duplicates
+                const questionExists = prevResult.questionBreakdown.some(
+                    (q) => q.question === chunk.question
+                );
+
+                if (questionExists) {
+                    // Update existing question
+                    return {
+                        ...prevResult,
+                        questionBreakdown: prevResult.questionBreakdown.map(q => 
+                            q.question === chunk.question ? { ...q, ...chunk } : q
+                        ),
+                    };
+                } else {
+                    // Add new question
+                    return {
+                        ...prevResult,
+                        questionBreakdown: [...prevResult.questionBreakdown, chunk],
+                    };
+                }
+            });
+        }
+
         toast({
             title: 'Evaluation Complete',
             description: `Successfully evaluated the answer sheet for ${data.studentName}.`,
@@ -223,6 +254,7 @@ export function UploadForm() {
         description: 'Something went wrong. The file could not be uploaded or evaluated. Please check the console and try again.',
         variant: 'destructive',
       });
+      setResult(null); // Clear partial results on error
     } finally {
       setIsLoading(false);
     }
@@ -245,7 +277,7 @@ export function UploadForm() {
                         <FormItem>
                         <FormLabel>Student Name</FormLabel>
                         <FormControl>
-                            <Input placeholder="e.g., Jane Doe" {...field} />
+                            <Input placeholder="e.g., Jane Doe" {...field} disabled={isLoading} />
                         </FormControl>
                         <FormMessage />
                         </FormItem>
@@ -258,7 +290,7 @@ export function UploadForm() {
                         <FormItem>
                         <FormLabel>Course Name</FormLabel>
                         <FormControl>
-                            <Input placeholder="e.g., Introduction to Physics" {...field} />
+                            <Input placeholder="e.g., Introduction to Physics" {...field} disabled={isLoading} />
                         </FormControl>
                         <FormMessage />
                         </FormItem>
@@ -277,11 +309,12 @@ export function UploadForm() {
                                     accept="image/*,application/pdf"
                                     onChange={(e) => onChange(e.target.files?.[0])}
                                     {...fieldProps}
+                                    disabled={isLoading}
                                 />
                             </FormControl>
                             <Dialog open={isCameraDialogOpen} onOpenChange={setIsCameraDialogOpen}>
                                 <DialogTrigger asChild>
-                                    <Button type="button" variant="outline" size="icon">
+                                    <Button type="button" variant="outline" size="icon" disabled={isLoading}>
                                         <Camera className="h-4 w-4" />
                                         <span className="sr-only">Scan with camera</span>
                                     </Button>
@@ -332,6 +365,7 @@ export function UploadForm() {
                                 accept="application/pdf"
                                 onChange={(e) => onChange(e.target.files?.[0])}
                                 {...fieldProps}
+                                disabled={isLoading}
                              />
                         </FormControl>
                         <FormMessage />
@@ -351,6 +385,7 @@ export function UploadForm() {
                                 accept="application/pdf"
                                 onChange={(e) => onChange(e.target.files?.[0])}
                                 {...fieldProps}
+                                disabled={isLoading}
                              />
                         </FormControl>
                         <FormMessage />
@@ -366,18 +401,8 @@ export function UploadForm() {
                 </Form>
             </CardContent>
         </Card>
-      {isLoading && (
-        <Card>
-            <CardHeader>
-                <CardTitle>Evaluation in Progress</CardTitle>
-            </CardHeader>
-            <CardContent className="flex items-center justify-center p-10">
-                <Loader2 className="h-8 w-8 animate-spin text-primary" />
-                <p className="ml-4 text-muted-foreground">The AI is analyzing the answer sheet...</p>
-            </CardContent>
-        </Card>
-      )}
-      {result && <EvaluationResult result={result} />}
+      
+      {result && <EvaluationResult result={result} isStreaming={isLoading} />}
     </div>
   );
 }

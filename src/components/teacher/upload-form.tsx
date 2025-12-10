@@ -301,8 +301,7 @@ export function UploadForm() {
                                                 <AlertTitle>Camera Access Required</AlertTitle>
                                                 <AlertDescription>
                                                     Please allow camera access in your browser to use this feature.
-                                                </Aler` +
-      `tDescription>
+                                                </AlertDescription>
                                             </Alert>
                                         )}
                                     </div>

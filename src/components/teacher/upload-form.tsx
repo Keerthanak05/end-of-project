@@ -26,25 +26,19 @@ const uploadSchema = z.object({
 
 type UploadFormValues = z.infer<typeof uploadSchema>;
 
-async function uploadFileToPublicService(file: File): Promise<string> {
-    const formData = new FormData();
-    formData.append('file', file);
-    
-    const response = await fetch('/api/upload', {
-        method: 'POST',
-        body: formData,
+async function fileToDataUri(file: File): Promise<string> {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+            if (typeof reader.result === 'string') {
+                resolve(reader.result);
+            } else {
+                reject(new Error('Failed to read file as Data URI'));
+            }
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
     });
-
-    if (!response.ok) {
-        throw new Error('File upload failed.');
-    }
-
-    const result = await response.json();
-    if (!result.success) {
-        throw new Error('File upload service returned an error.');
-    }
-    
-    return result.link;
 }
 
 async function compressImage(file: File): Promise<File> {
@@ -180,27 +174,18 @@ export function UploadForm() {
         if (answerSheetFile.type.startsWith('image/') && !answerSheetFile.type.includes('svg')) {
              toast({
                 title: 'Compressing Image...',
-                description: 'Optimizing the image for upload.',
+                description: 'Optimizing the image for evaluation.',
             });
             answerSheetFile = await compressImage(answerSheetFile);
-            toast({
-                title: 'Image Compressed',
-                description: `Reduced file size to ${(answerSheetFile.size / 1024 / 1024).toFixed(2)} MB.`,
-            });
         }
         
         toast({
-          title: 'Uploading File',
-          description: 'Your file is being uploaded. This may take a moment.',
-        });
-
-        const answerSheetUrl = await uploadFileToPublicService(answerSheetFile);
-        
-        toast({
-          title: 'File Uploaded, Evaluating...',
+          title: 'Preparing Evaluation...',
           description: 'The AI is now analyzing the answer sheet. Results will appear as they are ready.',
         });
         
+        const answerSheetUrl = await fileToDataUri(answerSheetFile);
+
         // Initialize a partial result object
         const partialResult: EvaluateAnswerSheetOutput = {
           studentName: data.studentName,
@@ -252,7 +237,7 @@ export function UploadForm() {
       console.error(error);
       toast({
         title: 'Evaluation Failed',
-        description: 'Something went wrong. The file could not be uploaded or evaluated. Please check the console and try again.',
+        description: 'Something went wrong during the evaluation. Please check the console and try again.',
         variant: 'destructive',
       });
       setResult(null); // Clear partial results on error

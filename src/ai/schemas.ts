@@ -3,9 +3,8 @@ import { z } from 'zod';
 export const EvaluateAnswerSheetInputSchema = z.object({
   answerSheetUrl: z
     .string()
-    .url()
     .describe(
-      'A public URL to a photo of a handwritten answer sheet. The image may have been compressed to save space.'
+      "A photo of a handwritten answer sheet, as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'. The image may have been compressed to save space."
     ),
   studentName: z.string().describe('The name of the student who took the test.'),
   courseName: z.string().describe('The name of the course for the answer sheet.'),

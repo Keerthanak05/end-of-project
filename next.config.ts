@@ -2,14 +2,6 @@ import type {NextConfig} from 'next';
 
 const nextConfig: NextConfig = {
   /* config options here */
-  async rewrites() {
-    return [
-      {
-        source: '/api/upload',
-        destination: 'https://file.io/?expires=1d',
-      },
-    ];
-  },
   serverActions: {
     bodySizeLimit: '20mb',
   },

@@ -19,7 +19,7 @@ export function UserMenu() {
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" className="relative h-8 w-8 rounded-full">
           <Avatar className="h-8 w-8">
-            <AvatarImage src="https://image2url.com/images/1765348239283-b79cea46-0d55-422f-b9ba-43dca064f0ae.png" alt="Vinutha Naik" />
+            <AvatarImage src="https://image2url.com/images/1765348518200-e96f6857-8113-4f48-a1f8-38e0eb075468.jpeg" alt="Vinutha Naik" />
             <AvatarFallback>VN</AvatarFallback>
           </Avatar>
         </Button>

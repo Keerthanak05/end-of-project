@@ -68,10 +68,10 @@ export function DashboardNav({ role }: { role: string }) {
           <SidebarMenuItem key={item.href}>
             <Link href={item.href} passHref>
               <SidebarMenuButton asChild isActive={pathname === item.href} tooltip={item.label}>
-                <a>
+                <>
                   {item.icon}
                   <span className="truncate">{item.label}</span>
-                </a>
+                </>
               </SidebarMenuButton>
             </Link>
           </SidebarMenuItem>

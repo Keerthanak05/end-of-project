@@ -44,11 +44,12 @@ const findResources = ai.defineTool(
     },
     async (input) => {
         // In a real app, this would call a search API.
-        // For now, we'll return some mock data.
+        // For now, we'll return some mock data with real search links.
+        const encodedTopic = encodeURIComponent(input.topic);
         return {
             resources: [
-                { type: 'article', title: `Article about ${input.topic}`, url: 'https://example.com/article' },
-                { type: 'book', title: `Book about ${input.topic}`, url: 'https://example.com/book' },
+                { type: 'article', title: `Find articles about ${input.topic}`, url: `https://www.google.com/search?q=${encodedTopic}+article` },
+                { type: 'book', title: `Find books about ${input.topic}`, url: `https://www.google.com/search?q=${encodedTopic}+book` },
             ],
         };
     }

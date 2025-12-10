@@ -135,11 +135,6 @@ export function UploadForm() {
                 console.error('Error accessing camera:', error);
                  if (isMounted) {
                     setHasCameraPermission(false);
-                    toast({
-                        variant: 'destructive',
-                        title: 'Camera Access Denied',
-                        description: 'Please enable camera permissions in your browser settings.',
-                    });
                 }
             }
         }
@@ -153,7 +148,7 @@ export function UploadForm() {
             stream.getTracks().forEach(track => track.stop());
         }
     };
-}, [isCameraDialogOpen, toast]);
+}, [isCameraDialogOpen]);
 
 
   const captureImage = () => {
@@ -171,10 +166,10 @@ export function UploadForm() {
                 form.setValue('answerSheet', file, { shouldValidate: true });
                 toast({
                     title: 'Image Captured',
-                    description: 'The captured image has been set as the answer sheet and compressed.',
+                    description: 'The captured image has been set as the answer sheet.',
                 });
             }
-        }, 'image/jpeg', 0.7); // 70% quality
+        }, 'image/jpeg');
     }
   };
 
@@ -185,7 +180,11 @@ export function UploadForm() {
 
     try {
         let answerSheetFile = data.answerSheet;
-        if (answerSheetFile.type.startsWith('image/')) {
+        if (answerSheetFile.type.startsWith('image/') && !answerSheetFile.type.includes('svg')) {
+             toast({
+                title: 'Compressing Image...',
+                description: 'Optimizing the image for upload.',
+            });
             answerSheetFile = await compressImage(answerSheetFile);
             toast({
                 title: 'Image Compressed',

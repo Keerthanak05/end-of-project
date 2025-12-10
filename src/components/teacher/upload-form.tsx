@@ -35,7 +35,7 @@ async function fileToDataUri(file: File): Promise<string> {
             }
         };
         reader.onerror = reject;
-        reader.readAsDataURL(file);
+        reader.readDataAsDataURL(file);
     });
 }
 
@@ -179,7 +179,7 @@ export function UploadForm() {
         const partialResult: EvaluateAnswerSheetOutput = {
           studentName: data.studentName,
           courseName: data.courseName,
-          overallGrade: 'In Progress...',
+          overallGrade: '',
           questionBreakdown: [],
         };
         setResult(partialResult);

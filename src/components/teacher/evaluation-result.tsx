@@ -1,12 +1,16 @@
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { EvaluateAnswerSheetOutput } from "@/ai/flows/evaluate-answer-sheets";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 
 interface EvaluationResultProps {
   result: EvaluateAnswerSheetOutput;
 }
 
 export function EvaluationResult({ result }: EvaluationResultProps) {
+  const totalScore = result.questionBreakdown.reduce((acc, q) => acc + q.score, 0);
+  const maxScore = result.questionBreakdown.reduce((acc, q) => acc + q.maxScore, 0);
+
   return (
     <Card className="animate-in fade-in-50">
       <CardHeader>
@@ -17,16 +21,42 @@ export function EvaluationResult({ result }: EvaluationResultProps) {
             </div>
             <div className="text-right">
                 <p className="text-sm text-muted-foreground">Final Grade</p>
-                <Badge className="text-2xl mt-1" variant="default">{result.grade}</Badge>
+                <Badge className="text-2xl mt-1" variant="default">{result.overallGrade}</Badge>
+                 <p className="text-sm text-muted-foreground mt-2">Total Score: {totalScore} / {maxScore}</p>
             </div>
         </div>
       </CardHeader>
       <CardContent>
         <div className="space-y-4">
-          <h3 className="font-semibold">Detailed Feedback:</h3>
-          <div className="p-4 bg-secondary/50 rounded-md text-sm whitespace-pre-wrap font-body">
-            {result.evaluation}
-          </div>
+          <h3 className="text-lg font-bold tracking-tight">Question by Question Breakdown</h3>
+          <Accordion type="single" collapsible className="w-full">
+            {result.questionBreakdown.map((item, index) => (
+              <AccordionItem key={index} value={`item-${index}`}>
+                <AccordionTrigger>
+                  <div className="flex justify-between items-center w-full pr-4">
+                    <span className="flex-1 text-left font-semibold truncate">Question: {item.question}</span>
+                    <span className="text-sm font-medium">Score: {item.score}/{item.maxScore}</span>
+                  </div>
+                </AccordionTrigger>
+                <AccordionContent>
+                  <div className="space-y-4 px-1">
+                    <div>
+                        <h4 className="font-semibold text-sm mb-2">Extracted Student Answer:</h4>
+                        <div className="p-3 bg-blue-50 dark:bg-blue-900/20 rounded-md text-sm text-blue-900 dark:text-blue-200 border border-blue-200 dark:border-blue-800 whitespace-pre-wrap font-body">
+                            {item.extractedAnswer}
+                        </div>
+                    </div>
+                    <div>
+                        <h4 className="font-semibold text-sm mb-2">AI Feedback:</h4>
+                        <div className="p-3 bg-yellow-50 dark:bg-yellow-900/20 rounded-md text-sm text-yellow-900 dark:text-yellow-200 border border-yellow-200 dark:border-yellow-800 whitespace-pre-wrap font-body">
+                            {item.aiFeedback}
+                        </div>
+                    </div>
+                  </div>
+                </AccordionContent>
+              </AccordionItem>
+            ))}
+          </Accordion>
         </div>
       </CardContent>
       <CardFooter>

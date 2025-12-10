@@ -24,11 +24,19 @@ const EvaluateAnswerSheetInputSchema = z.object({
 
 export type EvaluateAnswerSheetInput = z.infer<typeof EvaluateAnswerSheetInputSchema>;
 
+const QuestionEvaluationSchema = z.object({
+  question: z.string().describe("The question being evaluated."),
+  extractedAnswer: z.string().describe("The student's answer to this question, as extracted from the sheet."),
+  aiFeedback: z.string().describe("The AI's specific feedback for this answer."),
+  score: z.number().describe("The score awarded for this answer."),
+  maxScore: z.number().describe("The maximum possible score for this question.")
+});
+
 const EvaluateAnswerSheetOutputSchema = z.object({
   studentName: z.string().describe('The name of the student who took the test.'),
   courseName: z.string().describe('The name of the course for the answer sheet.'),
-  evaluation: z.string().describe('The evaluation of the answer sheet.'),
-  grade: z.string().describe('The grade for the answer sheet.'),
+  overallGrade: z.string().describe('The final, overall grade for the entire answer sheet (e.g., A-, B+, C).'),
+  questionBreakdown: z.array(QuestionEvaluationSchema).describe("A detailed, question-by-question breakdown of the evaluation.")
 });
 
 export type EvaluateAnswerSheetOutput = z.infer<typeof EvaluateAnswerSheetOutputSchema>;
@@ -41,15 +49,23 @@ const evaluateAnswerSheetPrompt = ai.definePrompt({
   name: 'evaluateAnswerSheetPrompt',
   input: {schema: EvaluateAnswerSheetInputSchema},
   output: {schema: EvaluateAnswerSheetOutputSchema},
-  prompt: `You are an expert teacher evaluating student answer sheets.
+  prompt: `You are an expert teacher evaluating a student's handwritten answer sheet.
 
-  Evaluate the answer sheet based on the content provided. Provide a detailed evaluation of the student's work, and assign a grade. The provided image may be of lower quality due to compression; do your best to interpret the handwriting.
+  Your task is to perform a detailed, question-by-question evaluation. For each question you can identify on the answer sheet:
+  1.  State the question.
+  2.  Extract the student's answer for that question from the provided image.
+  3.  Provide specific, constructive AI feedback on the student's answer.
+  4.  Assign a score for that question. Assume a max score of 10 for each question unless otherwise specified.
+  
+  After evaluating all questions, calculate an overall grade for the entire sheet.
+
+  The provided image may be of lower quality due to compression; do your best to interpret the handwriting.
 
   Student Name: {{{studentName}}}
   Course Name: {{{courseName}}}
   Answer Sheet: {{media url=answerSheetUrl}}
 
-  Ensure that the evaluation and grade are accurate and fair. Return the student name, course name, evaluation, and grade in the output.`,
+  Return a structured response with the student's name, course name, overall grade, and the detailed question-by-question breakdown.`,
 });
 
 const evaluateAnswerSheetFlow = ai.defineFlow(

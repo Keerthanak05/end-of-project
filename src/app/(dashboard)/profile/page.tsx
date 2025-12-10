@@ -14,8 +14,8 @@ export default function ProfilePage() {
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
 
-  const [name, setName] = useState("Vinutha Naik");
-  const [email, setEmail] = useState("vinutha@gmail.com");
+  const [name, setName] = useState("KEERTHANA");
+  const [email, setEmail] = useState("kirthipk5@gmail.com");
   const [bio, setBio] = useState("A passionate learner and aspiring software developer, currently focused on expanding my knowledge in computer science and exploring new technologies.");
   const [avatar, setAvatar] = useState("https://image2url.com/images/1765348518200-e96f6857-8113-4f48-a1f8-38e0eb075468.jpeg");
   const [newAvatarFile, setNewAvatarFile] = useState<File | null>(null);

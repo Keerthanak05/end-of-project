@@ -19,16 +19,16 @@ export function UserMenu() {
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" className="relative h-8 w-8 rounded-full">
           <Avatar className="h-8 w-8">
-            <AvatarImage src="https://image2url.com/images/1765348518200-e96f6857-8113-4f48-a1f8-38e0eb075468.jpeg" alt="Vinutha Naik" />
-            <AvatarFallback>VN</AvatarFallback>
+            <AvatarImage src="https://image2url.com/images/1765348518200-e96f6857-8113-4f48-a1f8-38e0eb075468.jpeg" alt="KEERTHANA" />
+            <AvatarFallback>K</AvatarFallback>
           </Avatar>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-56" align="end" forceMount>
         <DropdownMenuLabel className="font-normal">
           <div className="flex flex-col space-y-1">
-            <p className="text-sm font-medium leading-none">Vinutha Naik</p>
-            <p className="text-xs leading-none text-muted-foreground">vinutha@gmail.com</p>
+            <p className="text-sm font-medium leading-none">KEERTHANA</p>
+            <p className="text-xs leading-none text-muted-foreground">kirthipk5@gmail.com</p>
           </div>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />

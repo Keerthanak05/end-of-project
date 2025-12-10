@@ -100,10 +100,11 @@ export const evaluationHistory: Evaluation[] = [
     studentName: 'Tim Murphy', 
     courseName: 'Advanced Algorithmic Design', 
     date: '2024-05-18', 
-    grade: 'B',
+    grade: 'F',
     questionBreakdown: [
-      { question: 'What is the time complexity of a binary search?', extractedAnswer: 'O(log n)', aiFeedback: 'Correct!', score: 10, maxScore: 10 },
-      { question: 'Describe Dijkstra\'s algorithm.', extractedAnswer: 'It finds the shortest path in a graph. It uses a priority queue.', aiFeedback: 'Good start. You should also mention that it works for graphs with non-negative edge weights.', score: 7, maxScore: 10 }
+      { question: 'What is the time complexity of a binary search?', extractedAnswer: 'O(n)', aiFeedback: 'Incorrect. This is the complexity for a linear search. A binary search is much more efficient because it halves the search space with each step.', score: 2, maxScore: 10 },
+      { question: 'Describe Dijkstra\'s algorithm.', extractedAnswer: 'It finds the shortest path in a graph.', aiFeedback: 'This is too brief. You need to describe *how* it finds the shortest path, mentioning concepts like nodes, edges, weights, and the use of a priority queue. Your answer lacks the necessary detail.', score: 3, maxScore: 10 },
+      { question: 'What is a hash collision?', extractedAnswer: 'I don\'t know.', aiFeedback: 'This question was left unanswered. A hash collision occurs when two different keys produce the same hash value.', score: 0, maxScore: 10 }
     ]
   },
   { 

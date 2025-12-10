@@ -67,13 +67,13 @@ const prompt = ai.definePrompt({
   prompt: `You are a helpful and friendly AI assistant for students taking online courses. Your tone should be encouraging and supportive.
 
 You will answer student questions about the course material in a detailed and easy-to-understand way.
-If, and only if, the question is complex and would benefit from external resources, use the findResources tool to find relevant articles or books. Do not use the tool for simple questions.
+To provide a comprehensive answer, use the findResources tool to find relevant articles or books that can help the student understand the topic better.
 
 Course Name: {{{courseName}}}
 Student Question: {{{question}}}
 Student ID: {{{studentId}}}
 
-Provide your response in the requested JSON format. Your main answer should be friendly and comprehensive.`,
+Provide your response in the requested JSON format. Your main answer should be friendly and comprehensive, and you should include helpful external resources.`,
 });
 
 const studentCourseAssistanceChatbotFlow = ai.defineFlow(

@@ -204,7 +204,11 @@ export function UploadForm() {
                                         <DialogTitle>Scan Answer Sheet</DialogTitle>
                                     </DialogHeader>
                                     <div className="space-y-4">
-                                        {hasCameraPermission === false && (
+                                        <div className="relative">
+                                            <video ref={videoRef} className="w-full aspect-video rounded-md bg-muted" autoPlay muted playsInline />
+                                            <canvas ref={canvasRef} className="hidden" />
+                                        </div>
+                                         {hasCameraPermission === false && (
                                             <Alert variant="destructive">
                                                 <AlertTitle>Camera Access Required</AlertTitle>
                                                 <AlertDescription>
@@ -212,14 +216,10 @@ export function UploadForm() {
                                                 </AlertDescription>
                                             </Alert>
                                         )}
-                                        <div className="relative">
-                                            <video ref={videoRef} className="w-full aspect-video rounded-md bg-muted" autoPlay muted playsInline />
-                                            <canvas ref={canvasRef} className="hidden" />
-                                        </div>
                                     </div>
                                     <DialogFooter>
                                         <DialogClose asChild>
-                                            <Button type="button" onClick={captureImage} disabled={!hasCameraPermission}>
+                                            <Button type="button" onClick={captureImage} disabled={hasCameraPermission === false}>
                                                 <ScanLine className="mr-2 h-4 w-4" />
                                                 Capture and Use Image
                                             </Button>
@@ -236,7 +236,7 @@ export function UploadForm() {
                     <FormField
                     control={form.control}
                     name="questionPaper"
-                    render={({ field: { onChange, ...fieldProps } }) => (
+                    render={({ field: { onChange, value, ...fieldProps } }) => (
                         <FormItem>
                         <FormLabel>Question Paper (Optional PDF)</FormLabel>
                         <FormControl>
@@ -255,7 +255,7 @@ export function UploadForm() {
                     <FormField
                     control={form.control}
                     name="referenceTextbook"
-                    render={({ field: { onChange, ...fieldProps } }) => (
+                    render={({ field: { onChange, value, ...fieldProps } }) => (
                         <FormItem>
                         <FormLabel>Reference Textbook (Optional PDF)</FormLabel>
                         <FormControl>
@@ -286,7 +286,7 @@ export function UploadForm() {
             </CardHeader>
             <CardContent className="flex items-center justify-center p-10">
                 <Loader2 className="h-8 w-8 animate-spin text-primary" />
-                <p className="ml-4 text-muted-foreground">The AI can now analyze the answer sheet without an answer key...</p>
+                <p className="ml-4 text-muted-foreground">The AI is analyzing the answer sheet...</p>
             </CardContent>
         </Card>
       )}

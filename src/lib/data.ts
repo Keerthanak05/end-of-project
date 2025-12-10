@@ -33,9 +33,7 @@ export type Evaluation = Omit<EvaluateAnswerSheetOutput, 'overallGrade'> & {
 
 export const users: User[] = [
   { id: '1', name: 'KEERTHANA', email: 'kirthipk5@gmail.com', role: 'Admin' },
-  { id: '2', name: 'Dr. Alan Grant', email: 'teacher@autograd.com', role: 'Teacher' },
   { id: '3', name: 'Riya', email: 'student@autograd.com', role: 'Student' },
-  { id: '4', name: 'Dr. Ian Malcolm', email: 'imalcolm@autograd.com', role: 'Teacher' },
   { id: '5', name: 'Vishnu', email: 'tmurphy@autograd.com', role: 'Student' },
   { id: '6', name: 'Simrah', email: 'esattler@autograd.com', role: 'Student' },
   { id: '7', name: 'Vinutha Naik', email: 'vinutha@gmail.com', role: 'Student' },

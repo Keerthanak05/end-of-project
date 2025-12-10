@@ -30,7 +30,7 @@ async function uploadFileToPublicService(file: File): Promise<string> {
     const formData = new FormData();
     formData.append('file', file);
     
-    const response = await fetch('https://file.io/?expires=1d', {
+    const response = await fetch('/api/upload', {
         method: 'POST',
         body: formData,
     });
@@ -332,6 +332,7 @@ export function UploadForm() {
                                          {hasCameraPermission === false && (
                                             <Alert variant="destructive">
                                                 <AlertTitle>Camera Access Required</AlertTitle>
+
                                                 <AlertDescription>
                                                     Please allow camera access in your browser to use this feature.
                                                 </AlertDescription>

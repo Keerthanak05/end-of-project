@@ -1,6 +1,5 @@
 'use client';
-import { useState, useRef } from 'react';
-import { useReactToPrint } from 'react-to-print';
+import { useState } from 'react';
 import {
   Card,
   CardContent,
@@ -37,23 +36,14 @@ import { EvaluationResult } from '@/components/teacher/evaluation-result';
 
 export default function TeacherHistoryPage() {
   const [selectedEvaluation, setSelectedEvaluation] = useState<Evaluation | null>(null);
-  const reportRef = useRef<HTMLDivElement>(null);
-
-  const handlePrint = useReactToPrint({
-    content: () => reportRef.current,
-    documentTitle: `evaluation-report-${selectedEvaluation?.studentName.replace(' ', '_')}-${selectedEvaluation?.id}`,
-  });
   
   const handleViewDetails = (evaluation: Evaluation) => {
     setSelectedEvaluation(evaluation);
   };
 
   const handleDownload = (evaluation: Evaluation) => {
-    setSelectedEvaluation(evaluation);
-    // Timeout to allow state to update before printing
-    setTimeout(() => {
-        handlePrint();
-    }, 100);
+    const reportData = encodeURIComponent(JSON.stringify(evaluation));
+    window.open(`/report?data=${reportData}`, '_blank');
   }
 
   return (
@@ -127,16 +117,6 @@ export default function TeacherHistoryPage() {
           </Table>
         </CardContent>
       </Card>
-      
-      {/* Hidden component for printing */}
-      <div className="hidden">
-        {selectedEvaluation && (
-            <div ref={reportRef}>
-                <EvaluationResult result={{...selectedEvaluation, overallGrade: selectedEvaluation.grade}} />
-            </div>
-        )}
-      </div>
-
     </div>
   );
 }

@@ -32,8 +32,8 @@ const nextConfig: NextConfig = {
         pathname: '/**',
       },
       {
-        protocol: 'https',
-        hostname: 'image2url.com',
+        protocol: 'https' as const,
+        hostname: 'image2url.com' as const,
         port: '',
         pathname: '/**',
       },
@@ -42,5 +42,3 @@ const nextConfig: NextConfig = {
 };
 
 export default nextConfig;
-
-    

@@ -39,6 +39,11 @@ export function UploadForm() {
 
   const form = useForm<UploadFormValues>({
     resolver: zodResolver(uploadSchema),
+    defaultValues: {
+      studentName: '',
+      courseName: '',
+      answerKey: '',
+    },
   });
 
   const onSubmit = async (data: UploadFormValues) => {

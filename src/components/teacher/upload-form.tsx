@@ -35,7 +35,7 @@ async function fileToDataUri(file: File): Promise<string> {
             }
         };
         reader.onerror = reject;
-        reader.readDataAsDataURL(file);
+        reader.readAsDataURL(file);
     });
 }
 

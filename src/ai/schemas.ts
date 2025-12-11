@@ -8,6 +8,8 @@ export const EvaluateAnswerSheetInputSchema = z.object({
     ),
   studentName: z.string().describe('The name of the student who took the test.'),
   courseName: z.string().describe('The name of the course for the answer sheet.'),
+  questionPaperUrl: z.string().optional().describe('The question paper, as a data URI.'),
+  answerKeyUrl: z.string().optional().describe('The reference answer key, as a data URI.')
 });
 
 export type EvaluateAnswerSheetInput = z.infer<typeof EvaluateAnswerSheetInputSchema>;

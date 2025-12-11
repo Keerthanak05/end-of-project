@@ -20,6 +20,8 @@ const uploadSchema = z.object({
   studentName: z.string().min(1, { message: 'Student name is required.' }),
   courseName: z.string().min(1, { message: 'Course name is required.' }),
   answerSheet: z.instanceof(File).refine(file => file.size > 0, 'An answer sheet image or PDF is required.'),
+  questionPaper: z.instanceof(File).optional(),
+  answerKey: z.instanceof(File).optional(),
 });
 
 type UploadFormValues = z.infer<typeof uploadSchema>;
@@ -101,6 +103,8 @@ export function UploadForm() {
       studentName: '',
       courseName: '',
       answerSheet: undefined,
+      questionPaper: undefined,
+      answerKey: undefined,
     },
   });
 
@@ -163,18 +167,36 @@ export function UploadForm() {
         if (answerSheetFile.type.startsWith('image/') && !answerSheetFile.type.includes('svg')) {
              toast({
                 title: 'Compressing Image...',
-                description: 'Optimizing the image for evaluation.',
+                description: 'Optimizing the answer sheet for evaluation.',
             });
             answerSheetFile = await compressImage(answerSheetFile);
         }
         
-        toast({
-          title: 'Preparing Evaluation...',
-          description: 'The AI is now analyzing the answer sheet. Results will appear as they are ready.',
-        });
-        
         const answerSheetUrl = await fileToDataUri(answerSheetFile);
 
+        let questionPaperUrl: string | undefined;
+        if (data.questionPaper) {
+            let questionPaperFile = data.questionPaper;
+             if (questionPaperFile.type.startsWith('image/')) {
+                questionPaperFile = await compressImage(questionPaperFile);
+            }
+            questionPaperUrl = await fileToDataUri(questionPaperFile);
+        }
+
+        let answerKeyUrl: string | undefined;
+        if (data.answerKey) {
+            let answerKeyFile = data.answerKey;
+            if (answerKeyFile.type.startsWith('image/')) {
+                answerKeyFile = await compressImage(answerKeyFile);
+            }
+            answerKeyUrl = await fileToDataUri(answerKeyFile);
+        }
+
+        toast({
+          title: 'Preparing Evaluation...',
+          description: 'The AI is now analyzing the documents. Results will appear as they are ready.',
+        });
+        
         // Initialize a partial result object
         const partialResult: EvaluateAnswerSheetOutput = {
           studentName: data.studentName,
@@ -188,6 +210,8 @@ export function UploadForm() {
             studentName: data.studentName,
             courseName: data.courseName,
             answerSheetUrl,
+            questionPaperUrl,
+            answerKeyUrl
         });
 
         for await (const chunk of stream) {
@@ -331,6 +355,46 @@ export function UploadForm() {
                         <FormMessage />
                         </FormItem>
                     )}
+                    />
+
+                    <FormField
+                        control={form.control}
+                        name="questionPaper"
+                        render={({ field: { onChange, ...fieldProps } }) => (
+                            <FormItem>
+                            <FormLabel>Question Paper (Optional)</FormLabel>
+                            <FormControl>
+                                <Input 
+                                    type="file" 
+                                    accept="image/*,application/pdf"
+                                    onChange={(e) => onChange(e.target.files?.[0])}
+                                    {...fieldProps}
+                                    disabled={isLoading}
+                                />
+                            </FormControl>
+                            <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+
+                    <FormField
+                        control={form.control}
+                        name="answerKey"
+                        render={({ field: { onChange, ...fieldProps } }) => (
+                            <FormItem>
+                            <FormLabel>Reference Answer Key (Optional)</FormLabel>
+                            <FormControl>
+                                <Input 
+                                    type="file" 
+                                    accept="image/*,application/pdf"
+                                    onChange={(e) => onChange(e.target.files?.[0])}
+                                    {...fieldProps}
+                                    disabled={isLoading}
+                                />
+                            </FormControl>
+                            <FormMessage />
+                            </FormItem>
+                        )}
                     />
 
                     <Button type="submit" className="w-full" disabled={isLoading}>

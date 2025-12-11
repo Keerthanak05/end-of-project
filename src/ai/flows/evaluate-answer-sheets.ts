@@ -19,15 +19,27 @@ const evaluateAnswerSheetPrompt = ai.definePrompt({
   output: {schema: EvaluateAnswerSheetOutputSchema},
   prompt: `You are an expert teacher evaluating a student's handwritten answer sheet.
 
-  Your task is to perform a detailed, question-by-question evaluation. For each question you can identify on the answer sheet:
-  1.  State the question.
+  Your task is to perform a detailed, question-by-question evaluation.
+  
+  {{#if questionPaperUrl}}
+  Use the following question paper to identify the questions.
+  Question Paper: {{media url=questionPaperUrl}}
+  {{/if}}
+
+  {{#if answerKeyUrl}}
+  Use the following reference answer key as the ground truth for correct answers and scoring.
+  Reference Answer Key: {{media url=answerKeyUrl}}
+  {{/if}}
+
+  For each question you can identify on the answer sheet:
+  1.  State the question (from the question paper if provided).
   2.  Extract the student's answer for that question from the provided image.
-  3.  Provide specific, constructive AI feedback on the student's answer.
-  4.  Assign a score for that question. Assume a max score of 10 for each question unless otherwise specified.
+  3.  Provide specific, constructive AI feedback on the student's answer, comparing it against the reference answer key if provided.
+  4.  Assign a score for that question based on the answer key. If no key is provided, assume a max score of 10 for each question.
   
   After evaluating all questions, calculate an overall grade for the entire sheet.
 
-  The provided image may be of lower quality due to compression; do your best to interpret the handwriting.
+  The provided images may be of lower quality due to compression; do your best to interpret the handwriting.
 
   Student Name: {{{studentName}}}
   Course Name: {{{courseName}}}

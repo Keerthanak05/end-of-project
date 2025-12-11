@@ -3,15 +3,19 @@
 /**
  * @fileOverview Evaluates handwritten answer sheets using AI.
  *
- * - evaluateAnswerSheet - A function that handles the evaluation of a handwritten answer sheet.
+ * - evaluateAnswerSheet - A function that handles the evaluation of a handwritten answer sheet and streams the results.
  * - EvaluateAnswerSheetInput - The input type for the evaluateAnswerSheet function.
  * - QuestionEvaluation - The type for a single question's evaluation.
  * - EvaluateAnswerSheetOutput - The return type for the evaluateAnswerSheet function.
  */
 
 import {ai} from '@/ai/genkit';
-import { EvaluateAnswerSheetInputSchema, EvaluateAnswerSheetOutputSchema, QuestionEvaluationSchema } from '@/ai/schemas';
-import type { EvaluateAnswerSheetInput } from '@/ai/schemas';
+import {
+  EvaluateAnswerSheetInputSchema,
+  EvaluateAnswerSheetOutputSchema,
+  QuestionEvaluationSchema,
+} from '@/ai/schemas';
+import type {EvaluateAnswerSheetInput, EvaluateAnswerSheetOutput, QuestionEvaluation} from '@/ai/schemas';
 
 const evaluateAnswerSheetPrompt = ai.definePrompt({
   name: 'evaluateAnswerSheetPrompt',
@@ -48,11 +52,36 @@ const evaluateAnswerSheetPrompt = ai.definePrompt({
   Return a structured response with the student's name, course name, overall grade, and the detailed question-by-question breakdown.`,
 });
 
-export async function evaluateAnswerSheet(input: EvaluateAnswerSheetInput) {
-    return await evaluateAnswerSheetPrompt(input, {
-        model: 'googleai/gemini-2.5-flash',
-        stream: {
-          schema: QuestionEvaluationSchema
+type StreamingOutput = { chunk: QuestionEvaluation } | { final: EvaluateAnswerSheetOutput };
+
+export async function evaluateAnswerSheet(
+  input: EvaluateAnswerSheetInput
+): Promise<ReadableStream<StreamingOutput>> {
+  const readableStream = new ReadableStream({
+    async start(controller) {
+      try {
+        const {stream, response} = await evaluateAnswerSheetPrompt(input, {
+            model: 'googleai/gemini-2.5-flash',
+            stream: {
+              schema: QuestionEvaluationSchema,
+            },
+        });
+
+        // Stream partial results (chunks)
+        for await (const chunk of stream) {
+            controller.enqueue({ chunk });
         }
-    });
+
+        // Send the final, complete result
+        const finalResult = await response;
+        controller.enqueue({ final: finalResult });
+        
+        controller.close();
+      } catch (e) {
+        controller.error(e);
+      }
+    },
+  });
+
+  return readableStream;
 }

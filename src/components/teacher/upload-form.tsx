@@ -14,7 +14,7 @@ import { EvaluationResult } from './evaluation-result';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogClose } from '@/components/ui/dialog';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import type { EvaluateAnswerSheetOutput } from '@/ai/schemas';
+import type { EvaluateAnswerSheetOutput, QuestionEvaluation } from '@/ai/schemas';
 
 const uploadSchema = z.object({
   studentName: z.string().min(1, { message: 'Student name is required.' }),
@@ -157,6 +157,64 @@ export function UploadForm() {
     }
   };
 
+  const processStream = async (stream: ReadableStream, initialResult: EvaluateAnswerSheetOutput) => {
+    const reader = stream.pipeThrough(new TextDecoderStream()).getReader();
+    let buffer = '';
+
+    while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+
+        buffer += value;
+        // Process buffer line by line for JSON objects
+        let boundary;
+        while ((boundary = buffer.indexOf('\n')) !== -1) {
+            const line = buffer.substring(0, boundary).trim();
+            buffer = buffer.substring(boundary + 1);
+
+            if (line) {
+                try {
+                    const parsed = JSON.parse(line);
+                    if (parsed.chunk) {
+                        const chunk: QuestionEvaluation = parsed.chunk;
+                        setResult(prevResult => {
+                            if (!prevResult) return null;
+                            const questionExists = prevResult.questionBreakdown.some(q => q.question === chunk.question);
+                            if (questionExists) {
+                                return {
+                                    ...prevResult,
+                                    questionBreakdown: prevResult.questionBreakdown.map(q => q.question === chunk.question ? { ...q, ...chunk } : q),
+                                };
+                            } else {
+                                return {
+                                    ...prevResult,
+                                    questionBreakdown: [...prevResult.questionBreakdown, chunk],
+                                };
+                            }
+                        });
+                    } else if (parsed.final) {
+                        const finalOutput: EvaluateAnswerSheetOutput = parsed.final;
+                        setResult(finalOutput);
+                    }
+                } catch (error) {
+                    console.error("Failed to parse stream chunk:", error, "Line:", line);
+                }
+            }
+        }
+    }
+    // Process any remaining buffer content
+    if (buffer.trim()) {
+        try {
+            const parsed = JSON.parse(buffer.trim());
+            if (parsed.final) {
+                setResult(parsed.final);
+            }
+        } catch (error) {
+            console.error("Failed to parse final stream content:", error, "Buffer:", buffer);
+        }
+    }
+  }
+
 
   const onSubmit = async (data: UploadFormValues) => {
     setIsLoading(true);
@@ -197,7 +255,6 @@ export function UploadForm() {
           description: 'The AI is now analyzing the documents. Results will appear as they are ready.',
         });
         
-        // Initialize a partial result object
         const partialResult: EvaluateAnswerSheetOutput = {
           studentName: data.studentName,
           courseName: data.courseName,
@@ -206,7 +263,7 @@ export function UploadForm() {
         };
         setResult(partialResult);
 
-        const { stream, response } = await evaluateAnswerSheet({
+        const stream = await evaluateAnswerSheet({
             studentName: data.studentName,
             courseName: data.courseName,
             answerSheetUrl,
@@ -214,36 +271,7 @@ export function UploadForm() {
             answerKeyUrl
         });
 
-        for await (const chunk of stream) {
-            setResult(prevResult => {
-                if (!prevResult) return null; // Should not happen
-                
-                // Check if the question is already in the breakdown to avoid duplicates
-                const questionExists = prevResult.questionBreakdown.some(
-                    (q) => q.question === chunk.question
-                );
-
-                if (questionExists) {
-                    // Update existing question
-                    return {
-                        ...prevResult,
-                        questionBreakdown: prevResult.questionBreakdown.map(q => 
-                            q.question === chunk.question ? { ...q, ...chunk } : q
-                        ),
-                    };
-                } else {
-                    // Add new question
-                    return {
-                        ...prevResult,
-                        questionBreakdown: [...prevResult.questionBreakdown, chunk],
-                    };
-                }
-            });
-        }
-        
-        const finalOutput = await response;
-        setResult(finalOutput);
-
+        await processStream(stream, partialResult);
 
         toast({
             title: 'Evaluation Complete',
@@ -257,7 +285,7 @@ export function UploadForm() {
         description: 'Something went wrong during the evaluation. Please check the console and try again.',
         variant: 'destructive',
       });
-      setResult(null); // Clear partial results on error
+      setResult(null);
     } finally {
       setIsLoading(false);
     }
@@ -302,7 +330,7 @@ export function UploadForm() {
                     <FormField
                     control={form.control}
                     name="answerSheet"
-                    render={({ field: { onChange, value, ...fieldProps } }) => (
+                    render={({ field }) => (
                         <FormItem>
                         <FormLabel>Answer Sheet (Image or PDF)</FormLabel>
                         <div className="flex gap-2 items-center">
@@ -310,8 +338,10 @@ export function UploadForm() {
                                 <Input 
                                     type="file" 
                                     accept="image/*,application/pdf"
-                                    onChange={(e) => onChange(e.target.files?.[0])}
-                                    {...fieldProps}
+                                    onChange={(e) => field.onChange(e.target.files?.[0])}
+                                    name={field.name}
+                                    ref={field.ref}
+                                    onBlur={field.onBlur}
                                     disabled={isLoading}
                                 />
                             </FormControl>
@@ -360,15 +390,17 @@ export function UploadForm() {
                     <FormField
                         control={form.control}
                         name="questionPaper"
-                        render={({ field: { onChange, value, ...fieldProps } }) => (
+                        render={({ field }) => (
                             <FormItem>
                             <FormLabel>Question Paper (Optional)</FormLabel>
                             <FormControl>
                                 <Input 
                                     type="file" 
                                     accept="image/*,application/pdf"
-                                    onChange={(e) => onChange(e.target.files?.[0])}
-                                    {...fieldProps}
+                                    onChange={(e) => field.onChange(e.target.files?.[0])}
+                                    name={field.name}
+                                    ref={field.ref}
+                                    onBlur={field.onBlur}
                                     disabled={isLoading}
                                 />
                             </FormControl>
@@ -380,15 +412,17 @@ export function UploadForm() {
                     <FormField
                         control={form.control}
                         name="answerKey"
-                        render={({ field: { onChange, value, ...fieldProps } }) => (
+                        render={({ field }) => (
                             <FormItem>
                             <FormLabel>Reference Answer Key (Optional)</FormLabel>
                             <FormControl>
                                 <Input 
                                     type="file" 
                                     accept="image/*,application/pdf"
-                                    onChange={(e) => onChange(e.target.files?.[0])}
-                                    {...fieldProps}
+                                    onChange={(e) => field.onChange(e.target.files?.[0])}
+                                    name={field.name}
+                                    ref={field.ref}
+                                    onBlur={field.onBlur}
                                     disabled={isLoading}
                                 />
                             </FormControl>

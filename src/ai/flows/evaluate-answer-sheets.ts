@@ -14,7 +14,7 @@ import { EvaluateAnswerSheetInputSchema, EvaluateAnswerSheetOutputSchema, Questi
 import type { EvaluateAnswerSheetInput, EvaluateAnswerSheetOutput } from '@/ai/schemas';
 
 export async function evaluateAnswerSheet(input: EvaluateAnswerSheetInput) {
-  const {stream} = evaluateAnswerSheetFlow(input);
+  const {stream} = await evaluateAnswerSheetFlow(input);
   return stream;
 }
 

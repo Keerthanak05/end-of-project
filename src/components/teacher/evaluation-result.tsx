@@ -35,9 +35,9 @@ export function EvaluationResult({ result }: EvaluationResultProps) {
             {result.questionBreakdown.map((item, index) => (
               <AccordionItem key={index} value={`item-${index}`}>
                 <AccordionTrigger>
-                  <div className="flex justify-between items-center w-full pr-4">
-                    <span className="flex-1 text-left font-semibold truncate">Question: {item.question}</span>
-                    <span className="text-sm font-medium">Score: {item.score}/{item.maxScore}</span>
+                  <div className="flex justify-between items-center w-full pr-4 gap-4">
+                    <span className="flex-1 text-left font-semibold">Question: {item.question}</span>
+                    <span className="text-sm font-medium whitespace-nowrap">Score: {item.score}/{item.maxScore}</span>
                   </div>
                 </AccordionTrigger>
                 <AccordionContent>

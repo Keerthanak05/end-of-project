@@ -3,7 +3,7 @@
 /**
  * @fileOverview Evaluates handwritten answer sheets using AI.
  *
- * - evaluateAnswerSheet - A function that handles the evaluation of a handwritten answer sheet and streams the results.
+ * - evaluateAnswerSheet - A function that handles the evaluation of a handwritten answer sheet.
  * - EvaluateAnswerSheetInput - The input type for the evaluateAnswerSheet function.
  * - QuestionEvaluation - The type for a single question's evaluation.
  * - EvaluateAnswerSheetOutput - The return type for the evaluateAnswerSheet function.
@@ -13,9 +13,8 @@ import {ai} from '@/ai/genkit';
 import {
   EvaluateAnswerSheetInputSchema,
   EvaluateAnswerSheetOutputSchema,
-  QuestionEvaluationSchema,
 } from '@/ai/schemas';
-import type {EvaluateAnswerSheetInput, EvaluateAnswerSheetOutput, QuestionEvaluation} from '@/ai/schemas';
+import type {EvaluateAnswerSheetInput, EvaluateAnswerSheetOutput} from '@/ai/schemas';
 
 
 const evaluateAnswerSheetPrompt = ai.definePrompt({
@@ -63,39 +62,20 @@ Course Name: ${input.courseName}
   },
 });
 
-type StreamingOutput = { chunk: QuestionEvaluation } | { final: EvaluateAnswerSheetOutput };
-
 export async function evaluateAnswerSheet(
   input: EvaluateAnswerSheetInput
-): Promise<ReadableStream<string>> {
-  const readableStream = new ReadableStream({
-    async start(controller) {
-      try {
-        const flowResponse = await ai.generate({
-            prompt: evaluateAnswerSheetPrompt.prompt(input),
-            model: 'googleai/gemini-2.5-flash',
-            stream: {
-              schema: QuestionEvaluationSchema,
-            },
-        });
+): Promise<EvaluateAnswerSheetOutput> {
+    const { output } = await ai.generate({
+        prompt: evaluateAnswerSheetPrompt.prompt(input),
+        model: 'googleai/gemini-2.5-flash',
+        output: {
+            schema: EvaluateAnswerSheetOutputSchema,
+        },
+    });
+    
+    if (!output) {
+        throw new Error('Failed to get a response from the AI model.');
+    }
 
-        // Stream partial results (chunks)
-        for await (const chunk of flowResponse.stream) {
-            controller.enqueue(JSON.stringify({ chunk }) + '\n');
-        }
-
-        // Send the final, complete result
-        const finalResult = await flowResponse.response;
-        // The final result needs the full schema to be valid
-        const validatedFinal = EvaluateAnswerSheetOutputSchema.parse(finalResult.output)
-        controller.enqueue(JSON.stringify({ final: validatedFinal }) + '\n');
-        
-        controller.close();
-      } catch (e) {
-        controller.error(e);
-      }
-    },
-  });
-
-  return readableStream;
+    return output;
 }

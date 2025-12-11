@@ -2,18 +2,14 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Badge } from "@/components/ui/badge";
 import { EvaluateAnswerSheetOutput } from "@/ai/schemas";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { Loader2 } from "lucide-react";
 
 interface EvaluationResultProps {
   result: EvaluateAnswerSheetOutput;
-  isStreaming?: boolean;
 }
 
-export function EvaluationResult({ result, isStreaming = false }: EvaluationResultProps) {
+export function EvaluationResult({ result }: EvaluationResultProps) {
   const totalScore = result.questionBreakdown.reduce((acc, q) => acc + q.score, 0);
   const maxScore = result.questionBreakdown.reduce((acc, q) => acc + q.maxScore, 0);
-
-  const finalGrade = isStreaming ? "In Progress..." : result.overallGrade;
 
   return (
     <Card className="animate-in fade-in-50">
@@ -25,11 +21,10 @@ export function EvaluationResult({ result, isStreaming = false }: EvaluationResu
             </div>
             <div className="text-right flex-shrink-0">
                 <p className="text-sm text-muted-foreground">Final Grade</p>
-                <Badge className="text-2xl mt-1 min-w-[120px] flex justify-center items-center" variant={isStreaming ? 'secondary' : 'default'}>
-                  {isStreaming ? <Loader2 className="h-5 w-5 animate-spin mr-2"/> : null}
-                  {finalGrade}
+                <Badge className="text-2xl mt-1 min-w-[80px] flex justify-center items-center" variant={'default'}>
+                  {result.overallGrade}
                 </Badge>
-                 <p className="text-sm text-muted-foreground mt-2">Total Score: {totalScore} / {maxScore > 0 ? maxScore : '...'}</p>
+                 <p className="text-sm text-muted-foreground mt-2">Total Score: {totalScore} / {maxScore}</p>
             </div>
         </div>
       </CardHeader>
@@ -64,12 +59,6 @@ export function EvaluationResult({ result, isStreaming = false }: EvaluationResu
               </AccordionItem>
             ))}
           </Accordion>
-          {isStreaming && (
-            <div className="flex items-center text-sm text-muted-foreground p-4 border rounded-md">
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                AI is analyzing... more results will appear here as they are ready.
-            </div>
-          )}
         </div>
       </CardContent>
       <CardFooter>

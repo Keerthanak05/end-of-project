@@ -72,8 +72,7 @@ export async function evaluateAnswerSheet(
     async start(controller) {
       try {
         const flowResponse = await ai.generate({
-            prompt: evaluateAnswerSheetPrompt,
-            input: input,
+            prompt: evaluateAnswerSheetPrompt.prompt(input),
             model: 'googleai/gemini-2.5-flash',
             stream: {
               schema: QuestionEvaluationSchema,

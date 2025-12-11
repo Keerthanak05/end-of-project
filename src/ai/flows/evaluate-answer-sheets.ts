@@ -54,7 +54,7 @@ export async function evaluateAnswerSheet(input: EvaluateAnswerSheetInput) {
         input: input,
         model: 'googleai/gemini-2.5-flash',
         output: {
-            schema: evaluateAnswerSheetPrompt.output.schema,
+            schema: EvaluateAnswerSheetOutputSchema,
         },
         stream: {
           schema: QuestionEvaluationSchema

@@ -21,10 +21,7 @@ const evaluateAnswerSheetPrompt = ai.definePrompt({
   name: 'evaluateAnswerSheetPrompt',
   input: { schema: EvaluateAnswerSheetInputSchema },
   output: { schema: EvaluateAnswerSheetOutputSchema },
-  prompt: (input) => {
-    const promptParts = [
-      {
-        text: `You are an expert teacher evaluating a student's handwritten answer sheet.
+  prompt: `You are an expert teacher evaluating a student's handwritten answer sheet.
 
 Your task is to perform a detailed, question-by-question evaluation.
 
@@ -38,41 +35,28 @@ After evaluating all questions, calculate an overall grade for the entire sheet.
 
 The provided images may be of lower quality due to compression; do your best to interpret the handwriting.
 
-Student Name: ${input.studentName}
-Course Name: ${input.courseName}
-`,
-      },
-    ];
+Student Name: {{studentName}}
+Course Name: {{courseName}}
 
-    if (input.questionPaperUrl) {
-      promptParts.push({ text: 'Use the following question paper to identify the questions.' });
-      promptParts.push({ media: { url: input.questionPaperUrl } });
-    }
-    if (input.answerKeyUrl) {
-      promptParts.push({ text: 'Use the following reference answer key as the ground truth for correct answers and scoring.' });
-      promptParts.push({ media: { url: input.answerKeyUrl } });
-    }
+{{#if questionPaperUrl}}
+Use the following question paper to identify the questions.
+Question Paper: {{media url=questionPaperUrl}}
+{{/if}}
 
-    promptParts.push({ text: 'Student Answer Sheet:' });
-    promptParts.push({ media: { url: input.answerSheetUrl } });
-    
-    promptParts.push({ text: 'Return a structured response with the student\'s name, course name, overall grade, and the detailed question-by-question breakdown.' });
+{{#if answerKeyUrl}}
+Use the following reference answer key as the ground truth for correct answers and scoring.
+Answer Key: {{media url=answerKeyUrl}}
+{{/if}}
 
-    return promptParts;
-  },
+Student Answer Sheet: {{media url=answerSheetUrl}}
+
+Return a structured response with the student's name, course name, overall grade, and the detailed question-by-question breakdown.`,
 });
 
 export async function evaluateAnswerSheet(
   input: EvaluateAnswerSheetInput
 ): Promise<EvaluateAnswerSheetOutput> {
-    const { output } = await ai.generate({
-        prompt: evaluateAnswerSheetPrompt,
-        input: input,
-        model: 'googleai/gemini-2.5-flash',
-        output: {
-            schema: EvaluateAnswerSheetOutputSchema,
-        },
-    });
+    const { output } = await evaluateAnswerSheetPrompt(input);
     
     if (!output) {
         throw new Error('Failed to get a response from the AI model.');

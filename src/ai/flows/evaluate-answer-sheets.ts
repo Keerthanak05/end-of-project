@@ -66,7 +66,8 @@ export async function evaluateAnswerSheet(
   input: EvaluateAnswerSheetInput
 ): Promise<EvaluateAnswerSheetOutput> {
     const { output } = await ai.generate({
-        prompt: evaluateAnswerSheetPrompt.prompt(input),
+        prompt: evaluateAnswerSheetPrompt,
+        input: input,
         model: 'googleai/gemini-2.5-flash',
         output: {
             schema: EvaluateAnswerSheetOutputSchema,

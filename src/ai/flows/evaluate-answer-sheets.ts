@@ -13,11 +13,6 @@ import {ai} from '@/ai/genkit';
 import { EvaluateAnswerSheetInputSchema, EvaluateAnswerSheetOutputSchema, QuestionEvaluationSchema } from '@/ai/schemas';
 import type { EvaluateAnswerSheetInput, EvaluateAnswerSheetOutput } from '@/ai/schemas';
 
-export async function evaluateAnswerSheet(input: EvaluateAnswerSheetInput) {
-  const {stream} = await evaluateAnswerSheetFlow(input);
-  return stream;
-}
-
 const evaluateAnswerSheetPrompt = ai.definePrompt({
   name: 'evaluateAnswerSheetPrompt',
   input: {schema: EvaluateAnswerSheetInputSchema},
@@ -41,7 +36,7 @@ const evaluateAnswerSheetPrompt = ai.definePrompt({
   Return a structured response with the student's name, course name, overall grade, and the detailed question-by-question breakdown.`,
 });
 
-const evaluateAnswerSheetFlow = ai.defineFlow(
+export const evaluateAnswerSheet = ai.defineFlow(
   {
     name: 'evaluateAnswerSheetFlow',
     inputSchema: EvaluateAnswerSheetInputSchema,
@@ -51,17 +46,26 @@ const evaluateAnswerSheetFlow = ai.defineFlow(
     }
   },
   async (input, streamingCallback) => {
-    const {output} = await evaluateAnswerSheetPrompt(input, {
-        stream: async (chunk) => {
-            if (chunk.questionBreakdown) {
-              const lastItem = chunk.questionBreakdown[chunk.questionBreakdown.length - 1];
-              if (lastItem) {
-                streamingCallback(lastItem);
-              }
-            }
-        }
+    
+    const { stream, response } = await ai.generate({
+      prompt: evaluateAnswerSheetPrompt.prompt,
+      input: input,
+      model: 'googleai/gemini-2.5-flash',
+      output: {
+        schema: evaluateAnswerSheetPrompt.output.schema,
+      },
+      stream: {
+        schema: QuestionEvaluationSchema
+      }
     });
 
-    return output!;
+    // Handle streaming chunks
+    for await (const chunk of stream) {
+      streamingCallback(chunk);
+    }
+
+    // Wait for the final response and return it
+    const finalResponse = await response;
+    return finalResponse.output!;
   }
 );

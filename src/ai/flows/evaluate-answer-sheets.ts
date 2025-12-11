@@ -56,11 +56,13 @@ type StreamingOutput = { chunk: QuestionEvaluation } | { final: EvaluateAnswerSh
 
 export async function evaluateAnswerSheet(
   input: EvaluateAnswerSheetInput
-): Promise<ReadableStream<StreamingOutput>> {
+): Promise<ReadableStream<string>> {
   const readableStream = new ReadableStream({
     async start(controller) {
       try {
-        const {stream, response} = await evaluateAnswerSheetPrompt(input, {
+        const flowResponse = await ai.generate({
+            prompt: evaluateAnswerSheetPrompt,
+            input: input,
             model: 'googleai/gemini-2.5-flash',
             stream: {
               schema: QuestionEvaluationSchema,
@@ -68,13 +70,13 @@ export async function evaluateAnswerSheet(
         });
 
         // Stream partial results (chunks)
-        for await (const chunk of stream) {
-            controller.enqueue({ chunk });
+        for await (const chunk of flowResponse.stream) {
+            controller.enqueue(JSON.stringify({ chunk }) + '\n');
         }
 
         // Send the final, complete result
-        const finalResult = await response;
-        controller.enqueue({ final: finalResult });
+        const finalResult = await flowResponse.response;
+        controller.enqueue(JSON.stringify({ final: finalResult.output }) + '\n');
         
         controller.close();
       } catch (e) {

@@ -16,10 +16,9 @@ import {
   QuestionEvaluationSchema,
 } from '@/ai/schemas';
 import type {EvaluateAnswerSheetInput, EvaluateAnswerSheetOutput, QuestionEvaluation} from '@/ai/schemas';
-import { definePrompt } from 'genkit/prompt';
 
 
-const evaluateAnswerSheetPrompt = definePrompt({
+const evaluateAnswerSheetPrompt = ai.definePrompt({
   name: 'evaluateAnswerSheetPrompt',
   input: { schema: EvaluateAnswerSheetInputSchema },
   output: { schema: EvaluateAnswerSheetOutputSchema },

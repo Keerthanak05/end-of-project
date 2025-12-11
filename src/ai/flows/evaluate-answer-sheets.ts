@@ -49,13 +49,8 @@ const evaluateAnswerSheetPrompt = ai.definePrompt({
 });
 
 export async function evaluateAnswerSheet(input: EvaluateAnswerSheetInput) {
-    return await ai.generate({
-        prompt: evaluateAnswerSheetPrompt.prompt,
-        input: input,
+    return await evaluateAnswerSheetPrompt(input, {
         model: 'googleai/gemini-2.5-flash',
-        output: {
-            schema: EvaluateAnswerSheetOutputSchema,
-        },
         stream: {
           schema: QuestionEvaluationSchema
         }

@@ -11,7 +11,7 @@
 
 import {ai} from '@/ai/genkit';
 import { EvaluateAnswerSheetInputSchema, EvaluateAnswerSheetOutputSchema, QuestionEvaluationSchema } from '@/ai/schemas';
-import type { EvaluateAnswerSheetInput, EvaluateAnswerSheetOutput } from '@/ai/schemas';
+import type { EvaluateAnswerSheetInput } from '@/ai/schemas';
 
 const evaluateAnswerSheetPrompt = ai.definePrompt({
   name: 'evaluateAnswerSheetPrompt',
@@ -36,14 +36,8 @@ const evaluateAnswerSheetPrompt = ai.definePrompt({
   Return a structured response with the student's name, course name, overall grade, and the detailed question-by-question breakdown.`,
 });
 
-export const evaluateAnswerSheet = ai.defineFlow(
-  {
-    name: 'evaluateAnswerSheetFlow',
-    inputSchema: EvaluateAnswerSheetInputSchema,
-    outputSchema: EvaluateAnswerSheetOutputSchema,
-  },
-  async (input) => {
-    const llmResponse = await ai.generate({
+export async function evaluateAnswerSheet(input: EvaluateAnswerSheetInput) {
+    return await ai.generate({
         prompt: evaluateAnswerSheetPrompt.prompt,
         input: input,
         model: 'googleai/gemini-2.5-flash',
@@ -54,7 +48,4 @@ export const evaluateAnswerSheet = ai.defineFlow(
           schema: QuestionEvaluationSchema
         }
     });
-
-    return llmResponse.output()!;
-  }
-);
+}

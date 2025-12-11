@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -104,31 +104,31 @@ export function UploadForm() {
     },
   });
 
-  useEffect(() => {
-    if (!isCameraDialogOpen) return;
-
-    let stream: MediaStream | null = null;
-    const enableCamera = async () => {
-        try {
-            stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
-            setHasCameraPermission(true);
-            if (videoRef.current) {
-                videoRef.current.srcObject = stream;
-            }
-        } catch (error) {
-            console.error('Error accessing camera:', error);
-            setHasCameraPermission(false);
-        }
-    };
-
-    enableCamera();
-
-    return () => {
-        if (stream) {
-            stream.getTracks().forEach(track => track.stop());
-        }
-    };
-}, [isCameraDialogOpen]);
+  const handleCameraOpen = (isOpen: boolean) => {
+    setIsCameraDialogOpen(isOpen);
+    if (isOpen) {
+      let stream: MediaStream | null = null;
+      const enableCamera = async () => {
+          try {
+              stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+              setHasCameraPermission(true);
+              if (videoRef.current) {
+                  videoRef.current.srcObject = stream;
+              }
+          } catch (error) {
+              console.error('Error accessing camera:', error);
+              setHasCameraPermission(false);
+          }
+      };
+      enableCamera();
+    } else {
+      if (videoRef.current && videoRef.current.srcObject) {
+        const stream = videoRef.current.srcObject as MediaStream;
+        stream.getTracks().forEach(track => track.stop());
+        videoRef.current.srcObject = null;
+      }
+    }
+  };
 
 
   const captureImage = () => {
@@ -184,7 +184,7 @@ export function UploadForm() {
         };
         setResult(partialResult);
 
-        const { stream, response } = await evaluateAnswerSheet.stream({
+        const { stream, response } = await evaluateAnswerSheet({
             studentName: data.studentName,
             courseName: data.courseName,
             answerSheetUrl,
@@ -291,7 +291,7 @@ export function UploadForm() {
                                     disabled={isLoading}
                                 />
                             </FormControl>
-                            <Dialog open={isCameraDialogOpen} onOpenChange={setIsCameraDialogOpen}>
+                            <Dialog open={isCameraDialogOpen} onOpenChange={handleCameraOpen}>
                                 <DialogTrigger asChild>
                                     <Button type="button" variant="outline" size="icon" disabled={isLoading}>
                                         <Camera className="h-4 w-4" />

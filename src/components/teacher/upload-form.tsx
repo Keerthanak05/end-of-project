@@ -360,7 +360,7 @@ export function UploadForm() {
                     <FormField
                         control={form.control}
                         name="questionPaper"
-                        render={({ field: { onChange, ...fieldProps } }) => (
+                        render={({ field: { onChange, value, ...fieldProps } }) => (
                             <FormItem>
                             <FormLabel>Question Paper (Optional)</FormLabel>
                             <FormControl>
@@ -380,7 +380,7 @@ export function UploadForm() {
                     <FormField
                         control={form.control}
                         name="answerKey"
-                        render={({ field: { onChange, ...fieldProps } }) => (
+                        render={({ field: { onChange, value, ...fieldProps } }) => (
                             <FormItem>
                             <FormLabel>Reference Answer Key (Optional)</FormLabel>
                             <FormControl>

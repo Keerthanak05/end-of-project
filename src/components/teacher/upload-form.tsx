@@ -184,7 +184,7 @@ export function UploadForm() {
         };
         setResult(partialResult);
 
-        const { stream, response } = await evaluateAnswerSheet.run({
+        const { stream, response } = await evaluateAnswerSheet.stream({
             studentName: data.studentName,
             courseName: data.courseName,
             answerSheetUrl,

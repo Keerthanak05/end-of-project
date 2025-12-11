@@ -41,31 +41,20 @@ export const evaluateAnswerSheet = ai.defineFlow(
     name: 'evaluateAnswerSheetFlow',
     inputSchema: EvaluateAnswerSheetInputSchema,
     outputSchema: EvaluateAnswerSheetOutputSchema,
-    stream: {
-      schema: QuestionEvaluationSchema
-    }
   },
-  async (input, streamingCallback) => {
-    
-    const { stream, response } = await ai.generate({
-      prompt: evaluateAnswerSheetPrompt.prompt,
-      input: input,
-      model: 'googleai/gemini-2.5-flash',
-      output: {
-        schema: evaluateAnswerSheetPrompt.output.schema,
-      },
-      stream: {
-        schema: QuestionEvaluationSchema
-      }
+  async (input) => {
+    const llmResponse = await ai.generate({
+        prompt: evaluateAnswerSheetPrompt.prompt,
+        input: input,
+        model: 'googleai/gemini-2.5-flash',
+        output: {
+            schema: evaluateAnswerSheetPrompt.output.schema,
+        },
+        stream: {
+          schema: QuestionEvaluationSchema
+        }
     });
 
-    // Handle streaming chunks
-    for await (const chunk of stream) {
-      streamingCallback(chunk);
-    }
-
-    // Wait for the final response and return it
-    const finalResponse = await response;
-    return finalResponse.output!;
+    return llmResponse.output()!;
   }
 );

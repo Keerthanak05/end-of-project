@@ -86,7 +86,9 @@ export async function evaluateAnswerSheet(
 
         // Send the final, complete result
         const finalResult = await flowResponse.response;
-        controller.enqueue(JSON.stringify({ final: finalResult.output }) + '\n');
+        // The final result needs the full schema to be valid
+        const validatedFinal = EvaluateAnswerSheetOutputSchema.parse(finalResult.output)
+        controller.enqueue(JSON.stringify({ final: validatedFinal }) + '\n');
         
         controller.close();
       } catch (e) {
